@@ -760,3 +760,6 @@ function syncSmoothing(){
 
 smoothPreference.addEventListener('change',syncSmoothing);
 syncSmoothing();
+
+import { initIntro } from './intro.js';
+initIntro();
