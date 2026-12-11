@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>The House That Reveals Itself · A+S Design Studio Concept</title><meta name="description" content="An interactive architectural concept for A+S Design Studio. Follow one imagined residence from plan to material and light.">
+<link rel="stylesheet" href="./reveal.css"><link rel="modulepreload" href="./three.module.min.js"><script type="module" src="./reveal.js"></script>  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#consult">Skip to consultation</a>
+<header class="bar">
+ <a class="brand" href="../" aria-label="A plus S Design Studio home"><strong>A<span>+</span>S</strong><small>DESIGN<br>STUDIO</small></a>
+ <a class="reference" href="../">Editorial Studio Site</a>
+ <a class="enquire" href="#consult">Consultation</a>
+</header>
+<main>
+ <section id="journey" class="journey" aria-label="Scroll through the house">
+  <div id="stage" class="stage">
+   <canvas id="world" aria-label="Live 3D concept house"></canvas>
+   <div class="fallback" id="fallback" hidden><img src="../assets/posters/flow/reveal.jpg" alt="AI-generated exterior concept, not the 3D model"><p>3D is unavailable on this device. The chapter controls still work.</p></div>
+   <div class="veil"></div>
+   <div class="corner tl"></div><div class="corner br"></div>
+   <div class="project-id"><span>A+S CONCEPT RESIDENCE</span><span id="scale-label">DRAWING / 01</span></div>
+   <nav class="rail" aria-label="House chapters">
+     <button type="button" data-go=".028" aria-current="step">Vision</button><button type="button" data-go=".170">Build</button><button type="button" data-go=".405">Enter</button><button type="button" data-go=".512">Rooms</button><button type="button" data-go=".834">Materials</button><button type="button" data-go=".912">Projects</button>
+   </nav>
+   <div class="story" id="story">
+    <p class="eyebrow" id="chapter-kicker">01 / THE VOID</p>
+    <h1 id="chapter-title" tabindex="-1">Every space begins with a vision.</h1>
+    <p id="chapter-copy">The House That Reveals Itself. An imagined residence for an A+S Design Studio client presentation.</p>
+    <button id="next" class="primary" type="button">Begin the reveal</button>
+   </div>
+   <nav id="room-nav" class="room-nav" aria-label="Interior rooms" hidden>
+    <button type="button" data-go=".512">Living</button><button type="button" data-go=".580">Kitchen</button><button type="button" data-go=".635">Dining</button><button type="button" data-go=".694">Bedroom</button><button type="button" data-go=".744">Bath</button>
+   </nav>
+   <div id="model-pins" class="model-pins" hidden>
+    <button id="pin-sofa" type="button" data-object="sofa" aria-label="Inspect sofa upholstery">+</button>
+    <button id="pin-stone" type="button" data-object="stone" aria-label="Inspect coffee table stone">+</button>
+   </div>
+   <aside id="materials" class="materials" hidden aria-label="Change materials">
+    <div class="panel-header"><span>MATERIAL ATELIER</span><span>LIVE 3D</span></div>
+    <div class="object-tabs" role="group" aria-label="Select an object"><button type="button" data-object="sofa" aria-pressed="true">Sofa</button><button type="button" data-object="stone" aria-pressed="false">Coffee table</button></div>
+    <p id="material-note">A low sofa with a textured, light-catching weave.</p>
+    <div class="swatches" id="swatches" role="group" aria-label="Available finishes"></div>
+    <p id="finish-name" aria-live="polite"></p>
+   </aside>
+   <section id="projects" class="projects" hidden aria-label="Concept project exhibition">
+    <div class="panel-header"><span>DESIGN EXHIBITION</span><span>3 CONCEPTS</span></div>
+    <div class="project-slides" role="group" aria-label="Concept projects">
+     <button type="button" data-project="0" aria-pressed="true"><span>01 / LIVING</span> Sandstone Court</button>
+     <button type="button" data-project="1" aria-pressed="false"><span>02 / KITCHEN</span> Olive Pavilion</button>
+     <button type="button" data-project="2" aria-pressed="false"><span>03 / SUITE</span> Night Garden</button>
+    </div>
+    <p id="project-note" aria-live="polite">A pale, textured living scheme. Concept shown in the prototype house; not completed client work.</p>
+   </section>
+   <div class="foot"><span id="progress-label">SCROLL TO ENTER</span><div id="progress" class="progress" aria-hidden="true"></div><span id="percent">00%</span></div>
+  </div>
+ </section>
+ <section class="consult" id="consult" aria-labelledby="consult-title">
+  <div class="consult-copy"><p class="eyebrow">07 / THE CONSULTATION</p><h2 id="consult-title">Let’s create a space that <em>feels like yours.</em></h2><p>Tell us what you’re imagining, and what you want it to feel like to live there.</p><p class="demo-note">Client presentation prototype. This form prepares a local draft; it doesn’t send your data to the studio.</p></div>
+  <form id="consult-form">
+   <div class="form-row"><label>Your name<input name="name" autocomplete="name" required maxlength="100"></label><label>Email<input name="email" type="email" autocomplete="email" required maxlength="150"></label></div>
+   <label>Project type<select name="type" required><option value="">Select a project type</option><option>New residence</option><option>Renovation</option><option>Hospitality or retail</option><option>Other</option></select></label>
+   <label>Tell us about the space<textarea name="brief" rows="4" required maxlength="1500"></textarea></label>
+   <button type="submit" class="primary">Download consultation draft</button><p id="form-status" role="status"></p>
+  </form>
+ </section>
+</main>
+<footer><a href="../">A+S Design Studio · original mockup</a><span>ORIGINAL 3D ARCHITECTURE STUDY / NOT CLIENT WORK</span><a href="#journey">Back to the vision</a></footer>
+</body></html>

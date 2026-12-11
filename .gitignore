@@ -1,0 +1,6 @@
+.cache/
+node_modules/
+scroll-craft-evidence/
+scrollworld-evidence/
+.env
+.env.*
