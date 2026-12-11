@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="A+S Design Studio — Hyderabad architecture, interior design, and landscape practice. Interactive 3D architectural concept and studio portfolio.">
+  <title>A+S Design Studio | Architecture, Interiors &amp; Spatial Planning</title>
+  <link rel="preload" as="image" href="./assets/posters/flow/reveal.jpg">
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles/main.css">
+  <script defer src="./vendor/lenis.min.js"></script>
+  <script defer src="./vendor/gsap.min.js"></script>
+  <script defer src="./vendor/ScrollTrigger.min.js"></script>
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="header-inner wrap">
+      <a class="brand-mark" href="#/" data-nav="home" aria-label="A plus S Design Studio, home">
+        <span class="monogram">A<span aria-hidden="true">+</span>S</span>
+        <span class="brand-sub">DESIGN<br>STUDIO</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#featured-projects">Work</a>
+        <a href="#/about" data-nav="about">Studio</a>
+        <a href="#/contact" data-nav="contact" class="nav-cta">Enquire</a>
+      </nav>
+
+      <a class="header-work" href="#featured-projects">Work</a><button
+        type="button"
+        class="menu-toggle"
+        id="menu-toggle"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+        aria-label="Open navigation menu"
+      >
+        Menu
+      </button>
+    </div>
+
+    <div class="mobile-drawer" id="mobile-drawer" hidden>
+      <div class="menu-panels" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="mobile-drawer-head wrap">
+        <span class="mono-label">A+S DESIGN STUDIO · HYDERABAD</span>
+        <button type="button" class="drawer-close" id="drawer-close" aria-label="Close navigation menu">Close ×</button>
+      </div>
+      <nav class="mobile-nav wrap" aria-label="Mobile navigation">
+        <a href="#/" data-nav="home">Studio Story &amp; 3D House</a>
+        <a href="#/library" data-nav="library">Library search</a>
+        <a href="#/about" data-nav="about">Studio / About</a>
+        <a href="#/contact" data-nav="contact">Enquire</a><a href="./reveal/">Full-screen 3D view</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- ==================== HOMEPAGE EDITORIAL STORY ==================== -->
+    <div id="home-view">
+      <!-- B. Opening Composition -->
+      <!-- C & D. The Existing House & Scroll-Driven 7-Chapter 3D Transformation -->
+      <section class="house-section" id="house-section" aria-labelledby="opening-title">
+        <noscript>
+          <style>.house-journey{display:none}</style>
+          <div class="wrap">
+            <figure><img src="./assets/teaser/plan.webp" alt="Axonometric floor plan"><figcaption>Plan and structure · A+S procedural study</figcaption></figure>
+            <figure><img src="./assets/posters/living.jpg" alt="Timber seating seen through glazing"><figcaption>Crossing the threshold · stock reference</figcaption></figure>
+            <figure><img src="./assets/posters/flow/orbit.jpg" alt="Warm light through the glazing of a residence beside a reflecting pool"><figcaption>Completed exterior lighting · AI-generated concept</figcaption></figure>
+          </div>
+        </noscript>
+        <div id="house-journey" class="house-journey">
+          <div id="house-stage" class="house-stage" data-part="existing" data-chapter="1">
+            <div class="stage-grid">
+              <!-- Editorial Narrative Column (Never covers 3D model) -->
+              <aside class="story-column" aria-label="Architectural chapter guide">
+                <div class="story-top-bar">
+                  <span class="mono-label" id="house-fig">FIG. 01 / EXISTING SPACE</span>
+                  <span class="mono-muted" id="house-percent">00%</span>
+                </div>
+
+                <div class="landing-copy"><span class="mono-label">A+S DESIGN STUDIO / HYDERABAD</span><h1 id="opening-title"><span>From plan</span><span>to room.</span></h1><a class="library-entry" href="#/library">Search the library ↗</a></div><div class="story-body">
+                  <h3 id="house-title">The existing house in axonometric view.</h3>
+                  <p id="house-copy">
+                    A single-storey residence on a shallow plinth with a reflecting court. Scroll to peel back the architecture layer by layer.
+                  </p>
+                  <button type="button" class="btn-primary btn-sm" id="house-cta">Begin the transformation</button>
+                </div>
+
+                <!-- Room selector (visible during Chapter 04 Room Volumes) -->
+                <nav id="house-room-nav" class="sub-pills" aria-label="Interior room stops" hidden>
+                  <button id="house-room-toggle" aria-expanded="false" aria-controls="house-room-choices">Rooms</button>
+                  <div id="house-room-choices"></div><a href="#featured-projects">Skip to selected work</a>
+                </nav>
+
+                <!-- Material Atelier (visible during Chapter 05 Materials & Finishes) -->
+                <section id="house-materials" class="atelier-box" aria-label="Live 3D material finishes" hidden>
+                  <div class="box-head">
+                    <span class="mono-label">MATERIAL ATELIER</span>
+                    <span class="mono-muted">LIVE WEBGL</span>
+                  </div>
+                  <div class="sub-pills" role="group" aria-label="Select architectural element">
+                    <button type="button" data-mat-obj="sofa" aria-pressed="true">Sofa</button>
+                    <button type="button" data-mat-obj="stone" aria-pressed="false">Coffee table</button>
+                    <button type="button" data-mat-obj="timber" aria-pressed="false">Timber joinery</button>
+                  </div>
+                  <p class="atelier-desc" id="house-mat-note"></p>
+                  <div class="swatch-row" id="house-swatches" role="group" aria-label="Material finish options"></div>
+                  <p class="mono-label" id="house-finish-name" aria-live="polite"></p>
+                </section>
+
+                <!-- Concept Exhibition (visible during Chapter 07 Finished Residence) -->
+                <section id="house-projects" class="atelier-box" aria-label="Concept residence schemes" hidden>
+                  <div class="box-head">
+                    <span class="mono-label">CONCEPT EXHIBITION</span>
+                    <span class="mono-muted">3 SCHEMES</span>
+                  </div>
+                  <div class="exhibit-list" role="group" aria-label="Select concept scheme">
+                    <button type="button" data-exhibit="0" aria-pressed="true"><span>01 / LIVING</span>Sandstone Court</button>
+                    <button type="button" data-exhibit="1" aria-pressed="false"><span>02 / KITCHEN</span>Olive Pavilion</button>
+                    <button type="button" data-exhibit="2" aria-pressed="false"><span>03 / SUITE</span>Night Garden</button>
+                  </div>
+                  <p class="atelier-desc" id="house-project-note" aria-live="polite">
+                    Pale oat linen paired with ivory marble and smoked walnut joinery. Concept study only.
+                  </p>
+                </section>
+
+                </aside>
+
+              <!-- Real-Time WebGL Canvas + SVG Leader Lines + No-WebGL Fallback -->
+              <div class="model-viewport">
+                <canvas id="house-canvas" aria-label="Interactive 3D architectural residence model"></canvas>
+
+                <svg class="callout-svg" id="house-callouts-svg" aria-hidden="true"></svg>
+                <div class="callout-labels" id="house-callouts-labels" aria-hidden="true"></div>
+
+                <div class="model-pins" id="house-pins" hidden>
+                  <button type="button" id="pin-sofa" data-mat-obj="sofa" aria-label="Inspect sofa upholstery">+</button>
+                  <button type="button" id="pin-stone" data-mat-obj="stone" aria-label="Inspect coffee table stone">+</button>
+                </div>
+
+                <div class="house-fallback" id="house-fallback" hidden>
+                  <div class="fallback-diagram">
+                    <svg viewBox="0 0 640 420" role="img" aria-label="Architectural axonometric plan diagram">
+                      <rect x="40" y="40" width="560" height="340" fill="none" stroke="#3D4F3C" stroke-width="1.5"/>
+                      <rect x="70" y="70" width="210" height="145" fill="none" stroke="#74776E" stroke-width="1" stroke-dasharray="4 4"/>
+                      <rect x="280" y="70" width="120" height="145" fill="none" stroke="#74776E" stroke-width="1" stroke-dasharray="4 4"/>
+                      <rect x="400" y="70" width="170" height="165" fill="none" stroke="#74776E" stroke-width="1" stroke-dasharray="4 4"/>
+                      <rect x="70" y="215" width="230" height="145" fill="none" stroke="#3D4F3C" stroke-width="1.5"/>
+                      <rect x="400" y="235" width="170" height="125" fill="none" stroke="#74776E" stroke-width="1" stroke-dasharray="4 4"/>
+                      <text x="86" y="100" fill="#1A1D1A" font-size="11" font-family="monospace">02 / KITCHEN</text>
+                      <text x="292" y="100" fill="#1A1D1A" font-size="11" font-family="monospace">03 / DINING</text>
+                      <text x="415" y="100" fill="#1A1D1A" font-size="11" font-family="monospace">04 / MASTER SUITE</text>
+                      <text x="86" y="245" fill="#1A1D1A" font-size="11" font-family="monospace">01 / LIVING ROOM</text>
+                      <text x="415" y="265" fill="#1A1D1A" font-size="11" font-family="monospace">05 / BATH</text>
+                    </svg>
+                    <p class="mono-label">STATIC ARCHITECTURAL PLAN FALLBACK (WEBGL UNAVAILABLE) · CHAPTER CONTROLS REMAIN ACTIVE</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="featured wrap" id="featured-projects" aria-labelledby="featured-title">
+        <div class="section-head">
+          <div>
+            <p class="mono-label">SELECTED WORK</p>
+            <h2 id="featured-title">Walk through the studies.</h2>
+          </div>
+          <div class="head-action">
+            <p class="section-note">Four concept studies in space, materials and light.</p>
+            <a href="#/library" data-nav="library" class="text-link">Browse Work / Library →</a>
+          </div>
+        </div>
+
+        <div class="featured-grid" id="featured-grid"></div>
+      </section>
+
+      <!-- E. Services — "What we design" -->
+      <section class="services wrap" id="services" aria-labelledby="services-title">
+        <div class="section-head">
+          <div>
+            <p class="mono-label">WHAT WE DESIGN</p>
+            <h2 id="services-title">Disciplines held within one studio.</h2>
+          </div>
+          <p class="section-note">
+            Every commission moves as a continuous dialogue between architectural structure, interior joinery, material palette, and landscape threshold.
+          </p>
+        </div>
+
+        <div class="services-stagger" id="services-list"></div>
+      </section>
+
+      <section class="plate-section wrap" aria-labelledby="plate-title">
+        <div class="section-head">
+          <div>
+            <p class="mono-label">FROM THE LIBRARY</p>
+            <h2 id="plate-title">Rooms and details.</h2>
+          </div>
+          <a href="#/library" class="text-link">Open the library →</a>
+        </div>
+        <div class="plate-list" id="plate-list" aria-label="Reference photographs"></div>
+        <nav class="plate-controls" aria-label="Browse photographs">
+          <button type="button" class="btn-outline" id="plate-prev">← Previous</button>
+          <button type="button" class="btn-outline" id="plate-next">Next →</button>
+        </nav>
+      </section>
+
+      <!-- J. About / Studio -->
+      <section class="studio-band" id="studio" aria-labelledby="studio-title">
+        <div class="wrap studio-grid">
+          <div>
+            <p class="mono-label">STUDIO / ABOUT</p>
+            <h2 id="studio-title">A+S Design Studio</h2>
+            <p class="studio-lead">
+              Based in Hyderabad, A+S Design Studio works across architecture, interior design, landscape, and spatial planning. Our work prioritises climatic response, natural daylight, and restrained material palettes built to age gracefully.
+            </p>
+            <div class="studio-facts">
+              <div><span class="mono-muted">PRACTICE</span><strong>Architecture · Interiors · Landscape</strong></div>
+              <div><span class="mono-muted">LOCATION</span><strong>Hyderabad, Telangana</strong></div>
+              <div><span class="mono-muted">SOCIAL</span><a href="https://www.instagram.com/aplussdesign.studio/" target="_blank" rel="noopener">@aplussdesign.studio ↗</a></div>
+            </div>
+          </div>
+
+          <div class="process-list" aria-label="Studio project workflow">
+            <div class="process-row">
+              <span class="mono-label">01</span>
+              <div>
+                <h4>Conversation &amp; Spatial Brief</h4>
+                <p>Understanding how you live or work, site light orientation, structural constraints, and budget framework.</p>
+              </div>
+            </div>
+            <div class="process-row">
+              <span class="mono-label">02</span>
+              <div>
+                <h4>Architectural Grid &amp; 3D Study</h4>
+                <p>Testing circulation, room proportions, and daylight geometry in three dimensions before committing to finishes.</p>
+              </div>
+            </div>
+            <div class="process-row">
+              <span class="mono-label">03</span>
+              <div>
+                <h4>Material &amp; Joinery Specification</h4>
+                <p>Selecting timber species, stone slabs, hardware, and lighting fixtures alongside measured working drawings.</p>
+              </div>
+            </div>
+            <div class="process-row">
+              <span class="mono-label">04</span>
+              <div>
+                <h4>Execution &amp; Handover</h4>
+                <p>Coordinating site craft, millwork installation, and final lighting calibration through completion.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- K. Enquiry / Contact -->
+      <section class="contact-band wrap" id="contact" aria-labelledby="contact-title">
+        <div class="contact-grid">
+          <div class="contact-intro">
+            <p class="mono-label">START WITH A SPACE</p>
+            <h2 id="contact-title">Begin a conversation about your project.</h2>
+            <p>
+              Share the type of space you are planning, your city or site location, and what you want the rooms to feel like.
+            </p>
+            <p class="truth-notice">
+              Prototype notice: This preview validates your brief locally and prepares a downloadable consultation draft without transmitting data to an external server until an approved studio endpoint is connected.
+            </p>
+          </div>
+
+          <form class="enquiry-form" id="consult-form" novalidate>
+            <div class="form-two">
+              <label>
+                <span>Your name *</span>
+                <input name="name" type="text" autocomplete="name" required maxlength="100" placeholder="Full name">
+              </label>
+              <label>
+                <span>Email address *</span>
+                <input name="email" type="email" autocomplete="email" required maxlength="150" placeholder="you@example.com">
+              </label>
+            </div>
+
+            <div class="form-two">
+              <label>
+                <span>Phone (optional)</span>
+                <input name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="+91 ...">
+              </label>
+              <label>
+                <span>Location *</span>
+                <input name="location" type="text" required maxlength="120" placeholder="e.g. Jubilee Hills, Hyderabad">
+              </label>
+            </div>
+
+            <label>
+              <span>Type of space or project *</span>
+              <select name="type" required>
+                <option value="">Select a project type</option>
+                <option>New residence (Architecture + Interiors)</option>
+                <option>Full interior design / apartment</option>
+                <option>Renovation or spatial reconfiguration</option>
+                <option>Hospitality, retail, or workspace</option>
+                <option>Landscape &amp; courtyard study</option>
+              </select>
+            </label>
+
+            <label>
+              <span>Tell us about the space you're imagining *</span>
+              <textarea name="brief" rows="4" required maxlength="1500" placeholder="Describe rooms, light, materials, or timeline goals..."></textarea>
+            </label>
+
+            <label class="file-field">
+              <span>Optional reference image (kept local in browser)</span>
+              <input name="reference" id="ref-image-input" type="file" accept="image/*">
+              <div id="ref-image-preview" class="ref-preview" hidden></div>
+            </label>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-primary" id="consult-submit">Download consultation draft</button>
+              <button type="button" class="btn-outline" id="consult-copy">Copy brief text</button>
+            </div>
+            <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== DEDICATED WORK / LIBRARY VIEW ==================== -->
+    <section id="library-view" class="library-view wrap" aria-labelledby="library-title" hidden>
+      <div class="subview-breadcrumb">
+        <a href="#/" data-nav="home" class="text-link">← Return to Studio Story</a>
+        <span class="mono-muted">WORK / STUDY LIBRARY</span>
+      </div>
+
+      <div class="library-header">
+        <div>
+          <p class="mono-label">CURATED ARCHIVE · CONCEPT &amp; REFERENCE STUDIES</p>
+          <h1 id="library-title">Explore rooms, materials, and architectural studies.</h1>
+        </div>
+        <form class="library-search" id="library-search-form" role="search">
+          <label for="library-query" class="sr-only">Search library by room, material, or description</label>
+          <input id="library-query" type="search" placeholder="Describe a room, material, or light mood...">
+          <button type="submit" class="btn-primary">Filter</button>
+          <button type="button" class="btn-outline" id="library-reset">Reset</button>
+        </form>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-group" role="group" aria-label="Filter by room" id="filter-rooms">
+          <button type="button" data-filter-room="all" aria-pressed="true">All spaces</button>
+          <button type="button" data-filter-room="living" aria-pressed="false">Living</button>
+          <button type="button" data-filter-room="kitchen" aria-pressed="false">Kitchen</button>
+          <button type="button" data-filter-room="bedroom" aria-pressed="false">Bedroom</button>
+          <button type="button" data-filter-room="exterior" aria-pressed="false">Exterior &amp; Court</button>
+        </div>
+        <div class="filter-group" role="group" aria-label="Filter by material" id="filter-materials">
+          <button type="button" data-filter-mat="all" aria-pressed="true">All materials</button>
+          <button type="button" data-filter-mat="timber" aria-pressed="false">Timber</button>
+          <button type="button" data-filter-mat="stone" aria-pressed="false">Stone</button>
+          <button type="button" data-filter-mat="linen" aria-pressed="false">Linen</button>
+          <button type="button" data-filter-mat="glass" aria-pressed="false">Glazing</button>
+        </div>
+      </div>
+
+      <p class="mono-label library-count" id="library-count" aria-live="polite"></p>
+
+      <div id="library-featured-slot"></div>
+      <div id="library-grid" class="library-grid"></div>
+      <div id="library-empty" class="library-empty" hidden>
+        <p>No studies matched that exact combination. Try clearing filters or searching for “timber”, “stone”, “living”, or “courtyard”.</p>
+        <button type="button" class="btn-primary" id="library-empty-reset">Show all studies</button>
+      </div>
+    </section>
+
+    <!-- ==================== DEDICATED PROJECT DETAIL CASE STUDY VIEW ==================== -->
+    <section id="project-view" class="project-view wrap" aria-labelledby="project-detail-title" hidden>
+      <div class="subview-breadcrumb">
+        <a href="#/library" data-nav="library" class="text-link">← Back to Work / Library</a>
+        <span class="mono-muted" id="project-detail-status">CONCEPT CASE STUDY</span>
+      </div>
+      <article id="project-detail-content"></article>
+    </section>
+  </main>
+
+  <!-- Accessible Image / Media Viewer Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title" hidden>
+    <div class="lightbox-backdrop" id="lb-backdrop"></div>
+    <div class="lightbox-dialog">
+      <div class="lightbox-top">
+        <span class="mono-label" id="lb-counter">01 / 07</span>
+        <button type="button" class="drawer-close" id="lb-close" aria-label="Close media viewer">Close ×</button>
+      </div>
+      <div class="lightbox-stage">
+        <img id="lb-img" alt="" hidden>
+        <video id="lb-video" controls playsinline muted loop hidden></video>
+      </div>
+      <div class="lightbox-foot">
+        <div>
+          <p class="mono-muted" id="lb-provenance"></p>
+          <h3 id="lb-title"></h3>
+          <p id="lb-caption"></p>
+        </div>
+        <div class="lightbox-controls">
+          <a href="#/project/sandstone-court" id="lb-project-link" class="btn-outline">Open case study →</a>
+          <button type="button" class="btn-outline" id="lb-prev" aria-label="Previous study">← Prev</button>
+          <button type="button" class="btn-outline" id="lb-next" aria-label="Next study">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>A+S DESIGN STUDIO · HYDERABAD · CONCEPT PROTOTYPE</span>
+      <div class="footer-links">
+        <a href="./reveal/">Live 3D House (/reveal/)</a>
+        <a href="./assets/credits.html">Asset credits</a>
+        <a href="https://www.instagram.com/aplussdesign.studio/" target="_blank" rel="noopener">Instagram ↗</a>
+        <a href="#/" data-nav="home">Back to top ↑</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
