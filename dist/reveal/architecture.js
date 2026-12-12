@@ -203,6 +203,7 @@ export class House {
     const isPaper = opts.theme !== 'dark';
     const bgHex = isPaper ? '#ECE7DC' : '#0b1a19';
     this.isPaper = isPaper;
+    this.matchFinishFraming = opts.matchFinishFraming === true;
     this.scene = new T.Scene();
     this.scene.background = new T.Color(bgHex);
     this.scene.fog = new T.FogExp2(bgHex, isPaper ? 0.0105 : 0.018);
@@ -752,6 +753,10 @@ export class House {
 
   setSize(w, h) {
     this.camera.aspect = w / Math.max(h, 1);
+    if (this.matchFinishFraming) {
+      const masterAspect = this.camera.aspect < 1 ? 672 / 704 : 1280 / 480;
+      this.camera.zoom = Math.max(1, this.camera.aspect / masterAspect);
+    }
     this.renderer.setPixelRatio(this.softwareRenderer ? .75 : Math.min(devicePixelRatio || 1, w < 700 ? 1.2 : 1.45));
     this.renderer.setSize(w, h, false);
   }
@@ -867,7 +872,7 @@ export class House {
       fov = T.MathUtils.lerp(fov, v[2], q);
     }
 
-    if (this.camera.aspect < 1 && !(this.softwareRenderer && p>=.408 && p<=.768)) {
+    if (this.camera.aspect < 1) {
       fov += 12;
       this.aim.y += p > 0.782 ? -0.34 : p > 0.42 ? -0.08 : 0.28;
     }

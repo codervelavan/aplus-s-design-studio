@@ -1,28 +1,15 @@
 import { readFinishes, saveFinishes } from './finishes.js';
 import { connectStudio } from './connect-studio.js';
 import { cameraAtScroll, scrollAtCamera } from './landing-travel.js';
-import { createRoomPreview } from './room-preview.js';
+import { stops, travelLength } from './landing-travel.js';
+import { createFinishReveal } from './finish-reveal.js';
+import { createSelectedPass } from './selected-pass.js';
+import { createFloatingMark } from './floating-mark.js';
 import { rooms } from './rooms.js';
-import { createScrollFilm, filmMarkup } from './scroll-film.js';
+
 import { openingPose } from './opening-pose.js';
 import { House } from '../reveal/architecture.js';
 
-const FILMS = [
-  { from: .36, to: .42, path: 'flow/approach', frames: 84, caption: 'Threshold · AI-generated exterior concept' },
-  { from: .523, to: .551, path: 'living', samples: 211, caption: 'Timber seating at the glazed edge · Mixkit stock reference' },
-  { from: .59, to: .605, path: 'kitchen', samples: 230, caption: 'Light across the worktop · Mixkit stock reference' },
-  { from: .705, to: .72, path: 'bedroom', samples: 245, caption: 'Warm bedside light and a blue window · Mixkit stock reference' },
-  { from: .965, to: .982, path: 'flow/reveal', frames: 84, caption: 'Residence at dusk · AI-generated exterior concept' },
-  { from: .982, to: 1.001, path: 'flow/orbit', samples: 143, caption: 'Residence from the court · AI-generated exterior concept' },
-];
-
-const reveals = [
-  {id:'living', from:.523,to:.551, corners:[[-7.97,3.4,3.1],[-7.97,3.4,1.8],[-7.97,.35,1.8],[-7.97,.35,3.1]]},
-  {id:'kitchen', from:.59,to:.605, corners:[[-7.1,1.07,-4.12],[-4.2,1.07,-4.12],[-4.2,1.07,-2.8],[-7.1,1.07,-2.8]]},
-  {id:'dining', from:.646,to:.666, corners:[[-.9,2.65,-4.24],[1.1,2.65,-4.24],[1.1,2.36,-4.24],[-.9,2.36,-4.24]]},
-  {id:'bedroom',from:.705,to:.72,corners:[[7.97,2.95,-2.1],[7.97,2.95,-4.4],[7.97,.55,-4.4],[7.97,.55,-2.1]]},
-  {id:'bath',from:.755,to:.775,corners:[[6.1,2.35,4.85],[7.1,2.35,4.85],[7.1,1.2,4.85],[6.1,1.2,4.85]]},
-];
 const CHAPTERS = [
   {
     min: 0.0,
@@ -230,36 +217,28 @@ export function initHouseStory() {
   let inStudio = () => false;
   let house = null;
   try {
-    house = new House(canvas, { theme: 'paper', draftingEdges: true });
+    house = new House(canvas, { theme: 'paper', draftingEdges: true, matchFinishFraming: true });
   } catch (err) {
     console.warn('WebGL 3D house unavailable, activating architectural SVG fallback:', err);
     if (fallback) fallback.hidden = false;
     canvas.hidden = true;
   }
 
-  canvas.insertAdjacentHTML('afterend', filmMarkup());
-  const filmFigure = canvas.nextElementSibling;
-  const updateFilm = createScrollFilm(filmFigure, { still: !house });
-  const plate=document.createElement('figure');
-  plate.className='room-render'; plate.hidden=true;
-  plate.innerHTML='<img alt=""><figcaption></figcaption>';
-  canvas.parentElement.append(plate);
+  journey.style.height=(travelLength+1)*100+'svh';
+  const finished=createFinishReveal(canvas,()=>tick(true));
+  const selectedPass=house && createSelectedPass(house);
+  const logo=createFloatingMark(canvas.parentElement,reducedMotion);
   const compare=document.createElement('button');
   compare.type='button';compare.className='living-compare btn-outline'; compare.hidden=true;
-  let before=false;
-  function compareState(){
-    const enabled=(!house || reducedMotion.matches) && stage.dataset.room==='living';
-    compare.hidden=!enabled;
-    if(enabled){
-      fallback.hidden=false;
-      fallback.style.backgroundImage='url(./assets/room-travel/'+(before?40:62)+'.webp)';
-      compare.textContent=before?'Show walnut and olive':'Show oak and linen';
-    }else if(house)fallback.hidden=true;
+  let before=false, comparisonId;
+  function compareState(stop,staticMode){
+    compare.hidden=!stop || !staticMode;
+    if(comparisonId!==stop?.id){before=false;comparisonId=stop?.id;}
+    compare.textContent=before?'Show finished view':'Show model view';
+    if(house)fallback.hidden=true;
   }
-  compare.onclick=()=>{before=!before;compareState();};
+  compare.onclick=()=>{before=!before;tick(true);};
   stage.append(compare);
-  const preview = house?.softwareRenderer ? createRoomPreview(canvas) : null;
-  let settledProgress = -1, settleTimer;
   let activeChapter = -1;
   let selectedObj = 'sofa';
   let activeProject = 0;
@@ -455,7 +434,7 @@ export function initHouseStory() {
     const selectedRoom = rooms[ch.roomIndex] || overview;
     if (fallback) {
       fallback.dataset.room = selectedRoom.id;
-      if (ch.roomIndex != null) fallback.style.backgroundImage = 'url(./assets/room-views/' + selectedRoom.id + '.jpg)';
+      if (ch.roomIndex != null) fallback.style.backgroundImage = 'url(./assets/matched/' + selectedRoom.id + (canvas.parentElement.clientWidth<canvas.parentElement.clientHeight?'-tall':'-wide') + '-before.webp)';
       else fallback.style.removeProperty('background-image');
     }
     toggle.textContent = 'Rooms / ' + selectedRoom.label + (ch.roomIndex == null ? '' : ' / ' + (ch.roomIndex + 1) + '/5');
@@ -494,58 +473,48 @@ export function initHouseStory() {
     let idx = CHAPTERS.length - 1;
     while (idx > 0 && current < CHAPTERS[idx].min) idx--;
     paintChapter(idx);
-    compareState();
 
     const intro = current < .085;
     stage.toggleAttribute('data-intro',intro);
     titleTimeline?.progress(reducedMotion.matches ? 0 : clamp((current-.026)/.059));
     const ch = CHAPTERS[idx];
-    const film = journey.getClientRects().length && FILMS.find(({ from, to }) => current >= from && current < to);
-    const filmProgress = film ? clamp((current - film.from) / (Math.min(1, film.to) - film.from)) : 0;
-    updateFilm(film || null, filmProgress);
-    const exterior = film?.path === 'flow/reveal' || film?.path === 'flow/orbit';
-    filmFigure.style.opacity = film && house && !reducedMotion.matches
-      ? String(exterior ? (film.path === 'flow/orbit' ? 1 : clamp(filmProgress * 7)) : clamp(Math.min(filmProgress, 1 - filmProgress) * 18 + .42))
-      : '1';
-    if (film?.path === 'flow/approach' && house && !reducedMotion.matches) filmFigure.style.opacity = String(clamp((.402-current)/.012));
-    const reveal = reveals.find(r=>current>=r.from && current<r.to);
-    const renderedPlate = reveal && ['dining','bath'].includes(reveal.id);
-    plate.hidden=!renderedPlate;
-    if (renderedPlate && plate.dataset.room!==reveal.id) {
-      plate.dataset.room=reveal.id;
-      plate.firstElementChild.src='./assets/room-views/'+reveal.id+'.jpg';
-      plate.lastElementChild.textContent=(reveal.id==='bath'?'Bath':'Dining')+' / A+S model study';
+    const staticMode=reducedMotion.matches || !house;
+    const roomStop=staticMode && rooms[ch.roomIndex];
+    const stop=roomStop ? stops.find(s=>s.id===roomStop.id) : stops.find(s=>current>=s.pose && (s.id==='exterior' || current<s.pose+.001));
+    compareState(stop,staticMode);
+    const amount=stop?clamp((current-stop.pose)/.001):0;
+    if(!house && stop){
+      const box=canvas.parentElement;
+      const profile=box.clientWidth<box.clientHeight?'tall':'wide';
+      fallback.style.backgroundImage='url(./assets/matched/'+stop.id+'-'+profile+'-before.webp)';
+      fallback.dataset.matched=stop.id;
+    }else if(fallback.dataset.matched){
+      delete fallback.dataset.matched;
+      fallback.style.removeProperty('background-image');
+      if(ch.roomIndex!=null){
+        const profile=canvas.parentElement.clientWidth<canvas.parentElement.clientHeight?'tall':'wide';
+        fallback.style.backgroundImage='url(./assets/matched/'+rooms[ch.roomIndex].id+'-'+profile+'-before.webp)';
+      }
     }
-    if (!reveal) filmFigure.style.clipPath='';
-    stage.toggleAttribute('data-film', Boolean(film));
+    finished.warm(current);
+    if(stop?.id==='exterior')logo.warm();
+    stage.toggleAttribute('data-finish',Boolean(stop));
     let renderScalar = reducedMotion.matches
       ? ch.at
       : current < .36 ? Math.max(.045, openingPose(current / .36)) : current;
 
     const room = rooms[ch.roomIndex];
     if (room && Math.abs(renderScalar-room.arrival)<=.008) renderScalar=room.arrival;
-    if(reveal) renderScalar=rooms.find(r=>r.id===reveal.id).arrival;
+    if(stop)renderScalar=stop.pose;
     if(room){
       const beat=clamp((current-room.arrival+.008)/.008);
       stage.style.setProperty('--leader',String(reducedMotion.matches?1:clamp(beat*2)));
       stage.style.setProperty('--observation',String(reducedMotion.matches?1:clamp(beat*2-1)));
     }
-    const usePreview = preview && !reducedMotion.matches && current >= .408 && current <= .768
-      && !Object.values(choice).some((finish,i) => finish !== ['linen','ivory','walnut'][i])
-      && settledProgress !== current && renderScalar !== room?.arrival;
-    if (usePreview) {
-      preview.show(current);
-      calloutSvg.replaceChildren();
-      calloutLabels.replaceChildren();
-      clearTimeout(settleTimer);
-      settleTimer = setTimeout(() => { settledProgress=current; tick(true); }, 160);
-      lastRendered=-1;
-    } else if (forceDraw || (current !== lastStory && ch.part === "room") || Math.abs(renderScalar - lastRendered) > 0.00002) {
-      clearTimeout(settleTimer);
-      preview?.hide();
+    if(forceDraw || renderScalar!==lastRendered || (!stop && current!==lastStory)){
       const ink = reducedMotion.matches ? 0 : clamp((current - .908) / .012) * (1 - clamp((current - .921) / .028));
       canvas.style.filter = ink > 0 ? `saturate(${1 - ink * .88}) contrast(${1 - ink * .12})` : '';
-      house?.frame(renderScalar, ch.part === 'project' ? activeProject : -1, reducedMotion.matches ? renderScalar : current);
+      house?.frame(renderScalar, ch.part === 'project' ? activeProject : -1, stop || reducedMotion.matches ? renderScalar : current);
       lastStory=current;
       lastRendered = renderScalar;
       updatePins();
@@ -553,29 +522,14 @@ export function initHouseStory() {
       forceDraw = false;
     }
 
-    if(reveal) {
-      const t=(current-reveal.from)/(reveal.to-reveal.from);
-      const k=reducedMotion.matches?1:clamp(Math.min(t,1-t)*5);
-      const corners=house?.projectCorners(reveal.corners) || [[40,40],[60,40],[60,60],[40,60]];
-      const full=[[0,0],[100,0],[100,100],[0,100]];
-      const image=renderedPlate?plate:filmFigure;
-      if (image.parentElement!==stage) stage.append(image);
-      const area=stage.getBoundingClientRect(), view=canvas.parentElement.getBoundingClientRect();
-      const mobile=innerWidth<=760;
-      const destinationHeight=mobile?Math.min(area.height*.66,area.width*1.27):area.height;
-      const left=(view.left-area.left)*(1-k), top=(view.top-area.top)*(1-k);
-      const width=view.width+(area.width-view.width)*k;
-      const height=view.height+(destinationHeight-view.height)*k;
-      Object.assign(image.style,{position:'absolute',zIndex:'4',left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
-      const development=Math.min(1,k*1.35);
-      image.style.maskImage=development===1?'none':'linear-gradient(165deg,black '+(development*115-15)+'%,transparent '+(development*115+25)+'%)';
-      image.style.clipPath='polygon('+corners.map(([x,y],i)=>
-        (x+(full[i][0]-x)*k)+'% '+(y+(full[i][1]-y)*k)+'%').join(',')+')';
+    if(stop && !(compare.hidden===false && before)){
+      const palette=ch.part==='project'?EXHIBITIONS[activeProject]:choice;
+      const custom=palette.sofa!=='linen'||palette.stone!=='ivory'||palette.timber!=='walnut';
+      finished.draw(stop,amount,staticMode,custom && selectedPass && selectedPass(stop,amount,palette));
     }
-    if (!reveal && filmFigure.parentElement===stage) {
-      canvas.parentElement.append(filmFigure);
-      filmFigure.removeAttribute('style');
-    }
+    else finished.hide();
+    const canShowSign=stop?.id==='exterior' && (reducedMotion.matches || finished.orbitComplete());
+    logo.update(canShowSign?clamp((amount*3.25-2.75)/.50):0);
     const pct = Math.round(current * 100);
     if (percentEl) percentEl.textContent = `${String(pct).padStart(2, '0')}%`;
     if (progressBar) progressBar.style.setProperty('--p', `${(current * 100).toFixed(1)}%`);
@@ -694,6 +648,6 @@ export function initHouseStory() {
     renderSwatches();
     return variants[next][1];
   }
-  if (house && window.gsap) inStudio = connectStudio(house, canvas, journey, () => tick(true), selectSample, () => updateFilm(null));
+  if (house && window.gsap) inStudio = connectStudio(house, canvas, journey, () => tick(true), selectSample, () => {finished.hide();logo.update(1);});
   return { goTo, tick, get progress() { return target; } };
 }

@@ -29,6 +29,8 @@ All third-party libraries, stock footage, AI concept studies, and architectural 
 
 ## 3. Original Project Content & Procedural Models
 
+The walkthrough’s seven finished views and final orbit are Blender Cycles renders of the procedural house, with geometry, materials and cameras exported from the live model.
+
 The homepage image rail uses still frames extracted from the seven credited study clips. Each figure retains its stock or generated concept designation in the lightbox.
 
 - **3D Architectural Residence Model (`dist/reveal/architecture.js`):** Original procedural Three.js geometry, procedural canvas textures (oak, walnut, stone, plaster, marble, linen fabric, woven rug), and blueprint drafting lines created specifically for this A+S prototype. Not a measured survey of a real property.

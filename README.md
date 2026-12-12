@@ -2,7 +2,7 @@
 
 Open `dist/index.html` via a local static web server (for example `python -m http.server --directory dist 8000`). ES modules should be served over HTTP rather than `file://` in standard browsers.
 
-The landing page uses document scroll to drive the architectural drawing, live model and footage. The approach and lighting studies use 12 fps WebP sequences at 640 and 1280 px. The room and orbit studies seek silently through the active clip. Still figures are available for reduced motion, data saving and unavailable WebGL.
+The landing page uses document scroll to drive the architectural drawing, live model and footage. The seven house reveals use camera-matched renders, followed by a scrubbed exterior orbit. The separate project studies retain their original media. Still figures are available for reduced motion, data saving and unavailable WebGL.
 
 The editable teaser is in `teaser/index.jsx`. From `teaser`, run `npm install` and `npm run studio` or `npm run render`. The local Playwright/FFmpeg renderer can also export the same shot timing with `node teaser/render-local.mjs` from the project root while the site is served. Both renderers use the shared camera progress in `dist/js/opening-pose.js`.
 
@@ -38,3 +38,11 @@ The 24 fps all-intra H.264 exports share framing and duration. The mobile encode
 - Open the library, a case study, About, Contact, and a room by URL. Check Back, Forward, menu keyboard focus, the lightbox, draft download, and the standalone reveal.
 - Run cold mobile Lighthouse on the static site. Target performance 80 or higher. Inspect the network log for intro requests on library and case study deep links.
 After encoding the approved doorway shot as clip2-scrub.mp4 and clip2-mobile.mp4, calibrate --panel-x, --panel-y and --panel-width on .cinema-stage as percentages of the uncropped source. Set secondReady in the intro config to true to enable the lazy second track. Scrub both directions and verify placement at the beginning and end of the glow before publishing.
+
+## Camera-matched house walkthrough
+
+The entrance, five rooms, and final exterior each have a model snapshot and a Cycles finish in two camera profiles. The seven poses and their added scroll distance live in `dist/js/landing-travel.js`. The wipe, finished hold, and reverse wipe share the live viewport. Non-default finish choices use a live, camera-matched material pass. The default exterior continues through 24 additional orbit views before the extruded studio sign lifts from the façade and docks over the header brand.
+
+To regenerate the artwork, serve `dist/` over HTTP, set `SITE_URL`, and run `node tools/house-renders/capture.mjs` from the repository root. It uses Playwright and accepts `PLAYWRIGHT_MODULE` and `CHROMIUM_BIN`. This exports the evaluated meshes, instance transforms, texture maps, camera matrices, and finish settings to `.cache/matched/`. Run Blender with `-b --python-exit-code 1 -P tools/house-renders/render.py` to rebuild the paired views, orbit, and façade projection. The optional `sign.py` build uses the Windows Georgia and Consolas fonts to generate the beveled studio lockup. Published assets live in `dist/assets/matched/`.
+
+Run `tests/matched-reveals.mjs` against the same static server to verify forward and reverse wipes, camera layer registration, the orbit endpoint, and logo visibility across routes.

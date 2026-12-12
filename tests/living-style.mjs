@@ -4,7 +4,7 @@ const {chromium}=await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_BIN,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 try {
 const page=await browser.newPage({viewport:{width:1440,height:900}});
-await page.goto('http://127.0.0.1:8001/#/house/living');
+await page.goto((process.env.SITE_URL || 'http://127.0.0.1:8001/')+'#/house/living');
 await page.waitForSelector('#house-stage[data-room="living"]');
 const result=await page.evaluate(async()=>{
  const {scrollAtCamera}=await import('/js/landing-travel.js');
@@ -22,6 +22,6 @@ const result=await page.evaluate(async()=>{
 const frame=async x=>{await page.evaluate(x=>window.setStudyPose(x),x);await page.waitForTimeout(600);return page.locator('#house-canvas').screenshot();};
 const initial=await frame(.488);const final=await frame(.512);const reverse=await frame(.488);
 assert.ok(!initial.equals(final));assert.ok(initial.equals(reverse));assert.ok(reverse.equals(await frame(.488)));
-await page.emulateMedia({reducedMotion:'reduce'});const control=page.locator('.living-compare');await control.click();assert.equal(await control.textContent(),'Show walnut and olive');
+await page.emulateMedia({reducedMotion:'reduce'});const control=page.locator('.living-compare');await control.click();await page.getByRole('button',{name:'Show finished view',exact:true}).waitFor();
 writeFileSync('scroll-craft-evidence/living-qa.json',JSON.stringify({p95:result,reverse:true,hold:true,reducedComparison:true},null,2));
 } finally {await browser.close();}

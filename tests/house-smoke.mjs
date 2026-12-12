@@ -112,7 +112,7 @@ try {
 
   // 2. Main Editorial Website Desktop (1440x900)
   const home = await browser.newPage({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
-  home.on('pageerror', (e) => errors.push(`home pageerror: ${e.message}`));
+  home.on('pageerror', (e) => errors.push(`home pageerror: ${e.stack}`));
   home.on('console', (m) => {
     if (m.type() === 'error') errors.push(`home console: ${m.text().slice(0, 220)}`);
   });
@@ -159,25 +159,10 @@ try {
   await home.waitForTimeout(200);
   assert.ok(!homeStoneBefore.equals(await home.locator('#house-canvas').screenshot()), 'home canvas changes on stone swap');
 
-  // Test Transition room studies (Film / Schematic 3D toggle & hotspot)
-  const film = home.locator('#house-stage .scroll-film');
-  async function sampleFilm(progress, min, max) {
-    await goHomeStory(home, progress);
-    await home.waitForFunction(([min, max]) => {
-      const value = document.querySelector('#house-stage .scroll-film').dataset.frame;
-      return value !== 'poster' && Number(value) >= min && Number(value) <= max;
-    }, [min, max]);
-    return film.getAttribute('data-frame');
+  for(const pose of [.39045,.5125,.5805,.6355,.6945,.7445,.9658]){
+    await goHomeStory(home,pose);
+    await home.locator('.matched-finish:not([hidden]) > :is(img,canvas)').waitFor();
   }
-  const middle = await sampleFilm(.39, 38, 45);
-  const image = await film.locator('.film-frame').getAttribute('src');
-  await sampleFilm(.417, 75, 83);
-  await sampleFilm(.364, 1, 9);
-  assert.equal(await sampleFilm(.39, 38, 45), middle);
-  assert.equal(await film.locator('.film-frame').getAttribute('src'), image);
-  await home.waitForTimeout(150);
-  assert.equal(await film.getAttribute('data-frame'), middle);
-  await sampleFilm(.5423, 140, 150);
 
   // Test Enquiry / Contact form validation & draft download
   const homeForm = home.locator('#consult-form');
@@ -255,8 +240,8 @@ try {
   await fallbackPage.locator('#house-fallback').waitFor({ state: 'visible' });
   await goHomeStory(fallbackPage,.16);
   await fallbackPage.waitForFunction(() => document.querySelector('#house-stage')?.dataset.part === 'plan');
-  await goHomeStory(fallbackPage, .39);
-  assert.equal(await fallbackPage.locator('#house-stage .scroll-film').getAttribute('data-frame'), 'poster');
+  await goHomeStory(fallbackPage, .3905);
+  await fallbackPage.locator('.matched-finish img[src*="threshold"]').waitFor();
   await shot(fallbackPage, 'fallback-no-webgl');
   await fallbackPage.close();
 
