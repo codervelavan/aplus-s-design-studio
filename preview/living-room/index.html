@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Living room · A+S Design Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#ece8df;color:#272b25;font:16px system-ui}main{max-width:700px;margin:auto;padding:18px}header{display:flex;align-items:baseline;justify-content:space-between}h1{font:normal 30px Georgia;margin:0 0 12px}small{letter-spacing:.12em}.stage{height:min(72svh,760px);position:relative;overflow:hidden;background:#333;--split:50%}.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.finish{clip-path:inset(0 calc(100% - var(--split)) 0 0)}.divider{position:absolute;top:0;bottom:0;left:var(--split);border-left:2px solid white;filter:drop-shadow(0 0 2px #333)}.divider:after{content:'↔';position:absolute;top:50%;transform:translate(-50%,-50%);background:white;color:#292b27;border-radius:50%;padding:6px}.stage input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:none}.stage:focus-within{outline:3px solid #7a6338}footer{display:flex;justify-content:space-between;margin-top:10px}p{font-size:.88rem;color:#51564e}
+</style><main><header><h1>Living room</h1><small>A+S DESIGN STUDIO</small></header>
+<div class="stage"><img src="model.webp" alt="Living room model"><img class="finish" src="finished.webp" alt="Finished olive sofa and green stone coffee table"><span class="divider" aria-hidden="true"></span><input type="range" min="0" max="100" value="50" aria-label="Percentage of finished view"></div>
+<footer><span>Finished view</span><span>Model</span></footer><p>Drag across the room to compare the two views.</p></main>
+<script>
+const slider=document.querySelector('input'),stage=slider.parentElement;
+function paint(){stage.style.setProperty('--split',slider.value+'%')}
+slider.oninput=paint;
+function move(e){const box=stage.getBoundingClientRect();slider.value=100*(e.clientX-box.left)/box.width;paint()}
+slider.onpointerdown=e=>{e.preventDefault();slider.focus();slider.setPointerCapture(e.pointerId);move(e)};
+slider.onpointermove=e=>{if(slider.hasPointerCapture(e.pointerId))move(e)};
+</script></html>
