@@ -8,7 +8,18 @@ import {
   SERVICES,
   matchLibraryItems,
 } from './data.js';
-import { initHouseStory } from './house-controller.js';
+let houseLoad;
+function prepareHouse(){
+  return houseLoad ||= import('./house-controller.js').then(({initHouseStory})=>{
+    houseController=initHouseStory();
+    if(location.hash.startsWith('#/house/')){
+      const room=rooms.find(item=>location.hash==='#/house/'+item.id);
+      houseController.goTo(history.state?.houseProgress ?? room?.arrival ?? .03,true);
+    }
+    window.ScrollTrigger?.refresh();
+    return houseController;
+  });
+}
 
 const $ = (id) => document.getElementById(id);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -154,7 +165,7 @@ function renderPlateRail() {
   }));
   const move = (direction) => {
     const [first, second] = list.children;
-    list.scrollBy({ left: (second.offsetLeft - first.offsetLeft) * direction, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    list.scrollBy({ left: (second.offsetLeft - first.offsetLeft) * direction, behavior: 'instant' });
   };
   $('plate-prev').addEventListener('click', () => move(-1));
   $('plate-next').addEventListener('click', () => move(1));
@@ -562,8 +573,8 @@ function openLibrary({ query = state.libraryQuery, room = state.libraryRoom, mat
   state.libraryQuery = query;
   state.libraryRoom = room;
   state.libraryMaterial = material;
-  location.hash = '#/library';
-  applyRoute();
+  if(location.hash === '#/library') applyRoute();
+  else location.hash = '#/library';
 }
 
 function navigateTo(view, sectionId = null) {
@@ -686,6 +697,7 @@ function applyRoute(pendingSection = null) {
     workReturn=undefined;
     return;
   }
+  if (hash.startsWith('#/house/') || hash==='#/contact' || hash==='#/about' || history.state?.studioWorld) prepareHouse();
   if (hash.startsWith('#/house/')) {
     const room = rooms.find(item => hash === '#/house/' + item.id);
     if (fromProject && routePositions.has(hash)) window.scrollTo({top: routePositions.get(hash), behavior: 'instant'});
@@ -701,34 +713,13 @@ function applyRoute(pendingSection = null) {
     window.scrollTo({ top: routePositions.get(hash), behavior: 'instant' });
   } else if (targetId) {
     setTimeout(() => {
-      document.getElementById(targetId)?.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+      document.getElementById(targetId)?.scrollIntoView({ behavior: 'instant' });
     }, 30);
   }
 }
 
-let projectOrigin;
-window.addEventListener('hashchange', () => {
-  const entering = location.hash.startsWith('#/project/');
-  const leaving = currentRoute.startsWith('#/project/');
-  const origin = entering ? document.activeElement?.closest('article') : projectOrigin;
-  const tile = origin?.querySelector('.project-card-media, img');
-  const shared = entering ? tile : document.querySelector('.case-hero');
-  if (leaving || !document.startViewTransition || reducedMotion.matches || !shared || (!entering && !leaving)) {
-    applyRoute();
-    return;
-  }
-  if (entering) projectOrigin = origin;
-  shared.style.viewTransitionName='project-figure';
-  document.documentElement.dataset.routeTransition='active';
-  const transition=document.startViewTransition(()=>{
-    shared.style.viewTransitionName='';
-    applyRoute();
-    const destination=entering?document.querySelector('.case-hero'):tile;
-    if(destination) destination.style.viewTransitionName='project-figure';
-
-  });
-  transition.finished.finally(()=>{delete document.documentElement.dataset.routeTransition;document.querySelectorAll('[style*="project-figure"]').forEach(el=>el.style.viewTransitionName='');});
-});
+import { bindRouteWipe } from './transitions.js';
+bindRouteWipe(applyRoute,()=>currentRoute);
 
 // ==================== Boot ====================
 renderHeroPrompts();
@@ -736,7 +727,11 @@ renderServices();
 renderFeaturedProjects();
 renderPlateRail();
 
-houseController = initHouseStory();
+initIntro();
+const nearHouse=new IntersectionObserver(entries=>{
+  if(entries.some(entry=>entry.isIntersecting)){nearHouse.disconnect();prepareHouse();}
+},{rootMargin:'120% 0px'});
+nearHouse.observe($('house-section'));
 applyRoute();
 
 const opening = document.querySelector('.opening');
@@ -750,7 +745,7 @@ const smoothPreference=matchMedia('(pointer:fine) and (prefers-reduced-motion:no
 let stopSmoothing;
 function syncSmoothing(){
   stopSmoothing?.();
-  if (!window.Lenis || !window.gsap || !smoothPreference.matches) return;
+  if (!window.Lenis || !window.gsap || !window.ScrollTrigger || !smoothPreference.matches) return;
   const lenis = new window.Lenis({lerp:.16,syncTouch:false,anchors:false,prevent:node=>Boolean(node.closest?.('dialog,[aria-modal="true"],input,textarea,select'))});
   lenis.on('scroll',()=>window.ScrollTrigger.update());
   const advance=seconds=>lenis.raf(seconds*1000);
@@ -760,3 +755,10 @@ function syncSmoothing(){
 
 smoothPreference.addEventListener('change',syncSmoothing);
 syncSmoothing();
+
+import { initIntro } from './intro.js';
+import { revealSections } from './transitions.js';
+const nearEditorial=new IntersectionObserver(entries=>{
+  if(entries.some(entry=>entry.isIntersecting)){nearEditorial.disconnect();revealSections();}
+},{rootMargin:'60% 0px'});
+for(const section of document.querySelectorAll('#featured-projects,#services,.plate-section,#studio,#contact')) nearEditorial.observe(section);

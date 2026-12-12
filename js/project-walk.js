@@ -20,14 +20,14 @@ export function initProjectWalk(track) {
     const { path, caption } = plate;
     const ink = document.createElement('img');
     ink.className = 'study-drawing';
-    ink.alt = '';
+    ink.alt = ''; ink.loading='lazy'; ink.width=1280; ink.height=720;
     ink.src = './assets/posters/' + path + '-drawing-layer.webp';
     media.append(ink);
     const relief = document.createElement('div');
     relief.className = 'study-relief';
     const url = './assets/posters/' + path + '.jpg';
     relief.innerHTML = [url, url.replace('.jpg','-plane1.webp'),url.replace('.jpg','-plane2.webp')]
-      .map(src=>'<img alt="" src="'+src+'">').join('') + '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+
+      .map(src=>'<img alt="" loading="lazy" width="1280" height="720" src="'+src+'">').join('') + '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+
       [plate.mid,plate.near].map(points=>'<polygon points="'+points+'" pathLength="1"/>').join('')+'</svg>';
     media.append(relief);
     const detail = document.createElement('a');
