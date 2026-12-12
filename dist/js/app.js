@@ -154,7 +154,7 @@ function renderPlateRail() {
   }));
   const move = (direction) => {
     const [first, second] = list.children;
-    list.scrollBy({ left: (second.offsetLeft - first.offsetLeft) * direction, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    list.scrollBy({ left: (second.offsetLeft - first.offsetLeft) * direction, behavior: 'instant' });
   };
   $('plate-prev').addEventListener('click', () => move(-1));
   $('plate-next').addEventListener('click', () => move(1));
@@ -562,8 +562,8 @@ function openLibrary({ query = state.libraryQuery, room = state.libraryRoom, mat
   state.libraryQuery = query;
   state.libraryRoom = room;
   state.libraryMaterial = material;
-  location.hash = '#/library';
-  applyRoute();
+  if(location.hash === '#/library') applyRoute();
+  else location.hash = '#/library';
 }
 
 function navigateTo(view, sectionId = null) {
@@ -701,34 +701,13 @@ function applyRoute(pendingSection = null) {
     window.scrollTo({ top: routePositions.get(hash), behavior: 'instant' });
   } else if (targetId) {
     setTimeout(() => {
-      document.getElementById(targetId)?.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+      document.getElementById(targetId)?.scrollIntoView({ behavior: 'instant' });
     }, 30);
   }
 }
 
-let projectOrigin;
-window.addEventListener('hashchange', () => {
-  const entering = location.hash.startsWith('#/project/');
-  const leaving = currentRoute.startsWith('#/project/');
-  const origin = entering ? document.activeElement?.closest('article') : projectOrigin;
-  const tile = origin?.querySelector('.project-card-media, img');
-  const shared = entering ? tile : document.querySelector('.case-hero');
-  if (leaving || !document.startViewTransition || reducedMotion.matches || !shared || (!entering && !leaving)) {
-    applyRoute();
-    return;
-  }
-  if (entering) projectOrigin = origin;
-  shared.style.viewTransitionName='project-figure';
-  document.documentElement.dataset.routeTransition='active';
-  const transition=document.startViewTransition(()=>{
-    shared.style.viewTransitionName='';
-    applyRoute();
-    const destination=entering?document.querySelector('.case-hero'):tile;
-    if(destination) destination.style.viewTransitionName='project-figure';
-
-  });
-  transition.finished.finally(()=>{delete document.documentElement.dataset.routeTransition;document.querySelectorAll('[style*="project-figure"]').forEach(el=>el.style.viewTransitionName='');});
-});
+import { bindRouteWipe } from './transitions.js';
+bindRouteWipe(applyRoute,()=>currentRoute);
 
 // ==================== Boot ====================
 renderHeroPrompts();
