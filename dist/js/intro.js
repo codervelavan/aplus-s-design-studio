@@ -53,10 +53,15 @@ export function initIntro() {
     const rect=root.getBoundingClientRect();
     const p=clamp(-rect.top/Math.max(1,root.offsetHeight-root.firstElementChild.offsetHeight));
     header.classList.toggle('over-cinema',rect.bottom>header.offsetHeight && rect.top<=header.offsetHeight && p<.72);
-    if(reduced.matches) return;
+    if(reduced.matches) {root.firstElementChild.style.clipPath='';return;}
     root.style.setProperty('--progress',p);
     root.style.setProperty('--title',range(p,config.title)*(1-range(p,config.wash)));
     root.style.setProperty('--wash',range(p,config.wash));
+    // Open a rectangular aperture onto the actual house beneath the stage.
+    const opening = range(p,config.release);
+    const left = 50*(1-opening), right = 100-left;
+    root.firstElementChild.style.clipPath = opening ? `polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${left}% ${left}%,${left}% ${right}%,${right}% ${right}%,${right}% ${left}%,${left}% ${left}%)` : '';
+    
     root.querySelector('b').textContent=Math.round(p*100)+'%';
     target=range(p,config.assembly);
     if (!video.seeking) seek();

@@ -9,3 +9,10 @@
 .atmosphere{filter:blur(14px);opacity:.1}.atmosphere ellipse:first-child{transform:translateX(calc(var(--progress)*15%))}.atmosphere ellipse:last-child{transform:translateX(calc(var(--progress)*-9%))}.atmosphere path{opacity:var(--progress)}
 .site-header.over-cinema{position:fixed;inset:0 0 auto;background:transparent;color:#e9e2d3;border-color:transparent;backdrop-filter:none}.over-cinema :is(a,span,button){color:inherit}
 #cinema.static{height:85svh}.static .cinema-stage{position:relative;height:100%;--title:1}.static .cinema-copy small{opacity:1}
+/* The incoming house begins beneath the last viewport of the pinned stage. */
+#cinema:not(.static){z-index:2;pointer-events:none}
+#cinema:not(.static) + .house-section{margin-top:-100svh}
+#cinema[hidden] + .house-section{margin-top:0}
+.cinema-skip{pointer-events:auto}
+.cinema-stage{--panel-x:50%;--panel-y:50%;--panel-width:24%}
+.static video,.static canvas,.static .atmosphere,.static .cinema-wash{display:none}
