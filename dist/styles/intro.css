@@ -22,3 +22,5 @@
 .view-cursor{position:fixed;z-index:80;top:0;left:0;padding:.4rem .8rem;background:#1b1b1a;color:#e9e2d3;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){.project-card-media{clip-path:inset(calc(var(--travel,0)*4%));scale:calc(1 + var(--travel,0)*.08)}}
 @media(hover:hover) and (pointer:fine){.project-card:hover .project-walk-caption,.library-lead-card:hover{translate:0 -3px;box-shadow:0 12px 28px #1b1b1a19}}
+#cinema:not(.static){background:transparent}
+.cinema-wall{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:0;pointer-events:none}.cinema-wall svg{position:absolute;left:var(--panel-x);top:var(--panel-y);width:var(--panel-width);transform:translate(-50%,-50%);fill:#e9e2d3}.cinema-wall use{fill:#f2b25c;mix-blend-mode:screen}.static .cinema-wall{width:100%;height:100%;opacity:1}

@@ -25,3 +25,16 @@ node tests/house-smoke.mjs
 ```
 
 Optional environment variables: `PLAYWRIGHT_MODULE`, `CHROMIUM_BIN`, `HOUSE_URL`, `SITE_URL`, `HOUSE_SHOTS_DIR`.
+## Cinematic opening
+
+The timeline in `dist/js/intro.js` uses fractions of the full scroll distance. Edit the assembly and title intervals there. The wash leads into a rectangular aperture over the original house. The second shot is awaiting replacement footage. Its panel position, width, and tracking keyframes need calibration against the replacement source frame before the lettering can ship.
+
+The 24 fps all-intra H.264 exports share framing and duration. The mobile encode is 640 pixels wide. Each of the 96 numbered WebP frames covers one twelfth of a second for the canvas fallback.
+
+### Browser checklist
+
+- Chrome and Firefox — scrub forward, backward, and straight to the handoff. Check the mobile encode at 375 px and with Save-Data enabled.
+- Safari on iPhone — rotate during the scrub, test slow seeks, then enable Reduce Motion and confirm the static poster and reachable house.
+- Open the library, a case study, About, Contact, and a room by URL. Check Back, Forward, menu keyboard focus, the lightbox, draft download, and the standalone reveal.
+- Run cold mobile Lighthouse on the static site. Target performance 80 or higher. Inspect the network log for intro requests on library and case study deep links.
+After encoding the approved doorway shot as clip2-scrub.mp4 and clip2-mobile.mp4, calibrate --panel-x, --panel-y and --panel-width on .cinema-stage as percentages of the uncropped source. Set secondReady in the intro config to true to enable the lazy second track. Scrub both directions and verify placement at the beginning and end of the glow before publishing.

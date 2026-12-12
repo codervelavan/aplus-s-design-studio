@@ -118,6 +118,7 @@ try {
   });
 
   await home.goto(homeUrl);
+  await home.locator('#cinema .cinema-skip').click();
   await home.locator('#house-stage[data-progress]').waitFor();
   assert.equal(await home.locator('#house-fallback').isVisible(), false);
   await shot(home, 'desktop-1440-opening');
@@ -218,6 +219,7 @@ try {
     [1280, 800, 'desktop-1280'],
     [768, 1024, 'tablet-768'],
     [390, 844, 'mobile-390'],
+    [375, 812, 'mobile-375'],
     [360, 800, 'mobile-360'],
   ]) {
     const vp = await browser.newPage({
@@ -227,7 +229,7 @@ try {
     });
     vp.on('pageerror', (e) => errors.push(`${label} pageerror: ${e.message}`));
     await vp.goto(homeUrl, { waitUntil: 'domcontentloaded' });
-    await vp.locator('#house-stage[data-progress]').waitFor();
+    await vp.locator('#cinema:not([hidden])').waitFor();
     const overflow = await vp.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(overflow, false, `${label} must not horizontally overflow`);
     if (w < 680) {

@@ -8,7 +8,18 @@ import {
   SERVICES,
   matchLibraryItems,
 } from './data.js';
-import { initHouseStory } from './house-controller.js';
+let houseLoad;
+function prepareHouse(){
+  return houseLoad ||= import('./house-controller.js').then(({initHouseStory})=>{
+    houseController=initHouseStory();
+    if(location.hash.startsWith('#/house/')){
+      const room=rooms.find(item=>location.hash==='#/house/'+item.id);
+      houseController.goTo(history.state?.houseProgress ?? room?.arrival ?? .03,true);
+    }
+    window.ScrollTrigger?.refresh();
+    return houseController;
+  });
+}
 
 const $ = (id) => document.getElementById(id);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -686,6 +697,7 @@ function applyRoute(pendingSection = null) {
     workReturn=undefined;
     return;
   }
+  if (hash.startsWith('#/house/') || hash==='#/contact' || hash==='#/about' || history.state?.studioWorld) prepareHouse();
   if (hash.startsWith('#/house/')) {
     const room = rooms.find(item => hash === '#/house/' + item.id);
     if (fromProject && routePositions.has(hash)) window.scrollTo({top: routePositions.get(hash), behavior: 'instant'});
@@ -715,7 +727,11 @@ renderServices();
 renderFeaturedProjects();
 renderPlateRail();
 
-houseController = initHouseStory();
+initIntro();
+const nearHouse=new IntersectionObserver(entries=>{
+  if(entries.some(entry=>entry.isIntersecting)){nearHouse.disconnect();prepareHouse();}
+},{rootMargin:'120% 0px'});
+nearHouse.observe($('house-section'));
 applyRoute();
 
 const opening = document.querySelector('.opening');
@@ -729,7 +745,7 @@ const smoothPreference=matchMedia('(pointer:fine) and (prefers-reduced-motion:no
 let stopSmoothing;
 function syncSmoothing(){
   stopSmoothing?.();
-  if (!window.Lenis || !window.gsap || !smoothPreference.matches) return;
+  if (!window.Lenis || !window.gsap || !window.ScrollTrigger || !smoothPreference.matches) return;
   const lenis = new window.Lenis({lerp:.16,syncTouch:false,anchors:false,prevent:node=>Boolean(node.closest?.('dialog,[aria-modal="true"],input,textarea,select'))});
   lenis.on('scroll',()=>window.ScrollTrigger.update());
   const advance=seconds=>lenis.raf(seconds*1000);
@@ -741,6 +757,8 @@ smoothPreference.addEventListener('change',syncSmoothing);
 syncSmoothing();
 
 import { initIntro } from './intro.js';
-initIntro();
 import { revealSections } from './transitions.js';
-revealSections();
+const nearEditorial=new IntersectionObserver(entries=>{
+  if(entries.some(entry=>entry.isIntersecting)){nearEditorial.disconnect();revealSections();}
+},{rootMargin:'60% 0px'});
+for(const section of document.querySelectorAll('#featured-projects,#services,.plate-section,#studio,#contact')) nearEditorial.observe(section);
