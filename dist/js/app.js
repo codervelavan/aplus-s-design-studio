@@ -742,3 +742,5 @@ syncSmoothing();
 
 import { initIntro } from './intro.js';
 initIntro();
+import { revealSections } from './transitions.js';
+revealSections();
