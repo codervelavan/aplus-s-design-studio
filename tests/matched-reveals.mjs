@@ -9,6 +9,8 @@ try{
     page.on('pageerror',e=>errors.push(e.stack));
     await page.goto(url+'#/house/living');
     await page.waitForFunction(()=>document.querySelector('#house-stage')?.dataset.room==='living');
+    await page.waitForFunction(()=>Math.abs(Number(document.querySelector('#house-stage').dataset.progress)-.512)<.0006);
+    await page.waitForTimeout(750);
     const stops=await page.evaluate(async()=> (await import('./js/landing-travel.js')).stops);
   async function go(p){
     await page.evaluate(async p=>{

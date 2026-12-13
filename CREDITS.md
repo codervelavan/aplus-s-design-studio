@@ -29,7 +29,7 @@ All third-party libraries, stock footage, AI concept studies, and architectural 
 
 ## 3. Original Project Content & Procedural Models
 
-The walkthrough’s seven finished views and final orbit are Blender Cycles renders of the procedural house, with geometry, materials and cameras exported from the live model.
+The walkthrough uses supplied landscape artwork, an olive-upholstery edit at the entrance, and portrait adaptations guided by snapshots of the live model. The exterior artwork is projected onto the house geometry for the final orbit.
 
 The homepage image rail uses still frames extracted from the seven credited study clips. Each figure retains its stock or generated concept designation in the lightbox.
 

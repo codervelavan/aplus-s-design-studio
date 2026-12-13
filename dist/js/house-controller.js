@@ -3,7 +3,7 @@ import { connectStudio } from './connect-studio.js';
 import { cameraAtScroll, scrollAtCamera } from './landing-travel.js';
 import { stops, travelLength } from './landing-travel.js';
 import { createFinishReveal } from './finish-reveal.js';
-import { createSelectedPass } from './selected-pass.js';
+
 import { createFloatingMark } from './floating-mark.js';
 import { rooms } from './rooms.js';
 
@@ -226,7 +226,7 @@ export function initHouseStory() {
 
   journey.style.height=(travelLength+1)*100+'svh';
   const finished=createFinishReveal(canvas,()=>tick(true));
-  const selectedPass=house && createSelectedPass(house);
+
   const logo=createFloatingMark(canvas.parentElement,reducedMotion);
   const compare=document.createElement('button');
   compare.type='button';compare.className='living-compare btn-outline'; compare.hidden=true;
@@ -523,9 +523,7 @@ export function initHouseStory() {
     }
 
     if(stop && !(compare.hidden===false && before)){
-      const palette=ch.part==='project'?EXHIBITIONS[activeProject]:choice;
-      const custom=palette.sofa!=='linen'||palette.stone!=='ivory'||palette.timber!=='walnut';
-      finished.draw(stop,amount,staticMode,custom && selectedPass && selectedPass(stop,amount,palette));
+      finished.draw(stop,amount,staticMode);
     }
     else finished.hide();
     const canShowSign=stop?.id==='exterior' && (reducedMotion.matches || finished.orbitComplete());
