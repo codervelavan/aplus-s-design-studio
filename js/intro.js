@@ -131,7 +131,7 @@ export function initIntro() {
     // Keep home geometry for section anchors and history restoration.
     root.hidden = !home && !poster.hasAttribute('src');
     if(!home && !(poster.hasAttribute('src') && !/^#\/(library|project)/.test(location.hash))){active=false;clearTimeout(timer);header.classList.remove('over-cinema');return;}
-    active=true;root.hidden=false;
+    active=true;root.hidden=false;document.documentElement.classList.remove("canyon-entry");
     root.classList.toggle('static',reduced.matches);
     root.style.setProperty('--travel',config.travel+'svh');
     poster.fetchPriority='high';
