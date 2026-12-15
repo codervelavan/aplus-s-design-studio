@@ -1,5 +1,5 @@
 export const STUDIO = {
-  name: 'A+S Design Studio',
+  name: 'A+S DESIGN STUDIO',
   mark: 'A+S',
   location: 'Hyderabad, India',
   disciplines: ['Architecture', 'Interior Design', 'Landscape', 'Spatial Planning'],
@@ -32,9 +32,9 @@ export const SERVICES = [
     summary:
       'Calm, tactile rooms anchored by natural timber, stone, lime-toned plaster, and layered textiles—composed for quiet everyday living.',
     scopeNote: 'Apartments & private homes · Full interior specification',
-    media: './assets/posters/living.jpg',
-    mediaAlt: 'Reference living room with timber furniture and steel-framed glazing',
-    provenance: 'STOCK REFERENCE STUDY · NOT CLIENT WORK',
+    media: './assets/material/wide-room.webp',
+    mediaAlt: 'Olive seating around a green stone table',
+    provenance: 'AI-GENERATED CONCEPT STUDY',
     filterRoom: 'living',
   },
   {
@@ -43,9 +43,9 @@ export const SERVICES = [
     summary:
       'Integrated walnut cabinetry, monolithic stone islands, and bespoke millwork detailed down to edge profiles, hardware, and concealed task lighting.',
     scopeNote: 'Bespoke cabinetry, stone selection & hardware detailing',
-    media: './assets/posters/kitchen.jpg',
-    mediaAlt: 'Reference kitchen with pale stone worktop and natural daylight',
-    provenance: 'STOCK REFERENCE STUDY · NOT CLIENT WORK',
+    media: './assets/material/walnut.webp',
+    mediaAlt: 'Walnut cabinet door and recessed joinery',
+    provenance: 'AI-GENERATED CONCEPT STUDY',
     filterRoom: 'kitchen',
   },
   {

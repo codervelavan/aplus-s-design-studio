@@ -8,6 +8,8 @@ import { createFloatingMark } from './floating-mark.js';
 import { rooms } from './rooms.js';
 
 import { openingPose } from './opening-pose.js';
+import { scoreAt } from './score.js';
+import { createGallery } from './gallery.js?v=caps-1';
 import { House } from '../reveal/architecture.js';
 
 const CHAPTERS = [
@@ -15,10 +17,10 @@ const CHAPTERS = [
     min: 0.0,
     at: 0.03,
     part: 'existing',
-    fig: 'FIG. 01 / EXISTING SPACE',
-    title: 'Read the plan.',
-    copy: 'Follow the lines of a single-storey house from the entrance to the reflecting court.',
-    cta: ['Begin the transformation', 0.14],
+    fig: 'House study     /     01',
+    title: 'The plan',
+    copy: 'Five rooms wrap around a central passage.',
+    cta: ['Raise the frame', 0.14],
     callouts: [
       { id: 'roof', label: '01 · Overhang Canopy', ox: -10, oy: -8 },
       { id: 'court', label: '02 · Reflecting Court', ox: -8, oy: 10 },
@@ -28,10 +30,10 @@ const CHAPTERS = [
     min: 0.1,
     at: 0.16,
     part: 'plan',
-    fig: 'FIG. 02 / PLAN & STRUCTURE',
-    title: 'Plan grid and structural frame.',
-    copy: 'The roof lifts to expose the blueprint zoning, primary steel columns, and the clear span separating living, dining, and private wings.',
-    cta: ['Reveal openings', 0.27],
+    fig: 'House study     /     02',
+    title: 'The frame',
+    copy: 'A steel frame keeps the span between living and dining open.',
+    cta: ['Reveal the openings', 0.27],
     callouts: [
       { id: 'grid', label: '03 · Steel Column Grid', ox: -14, oy: -7 },
       { id: 'roof', label: '04 · Lifted Roof Plane', ox: 10, oy: -6 },
@@ -41,10 +43,10 @@ const CHAPTERS = [
     min: 0.22,
     at: 0.34,
     part: 'openings',
-    fig: 'FIG. 03 / OPENINGS & CIRCULATION',
-    title: 'Glazing, threshold, and movement.',
-    copy: 'Perimeter plaster walls and full-height glazing assemble around a tall timber pivot door that opens the entry sightline to the court.',
-    cta: ['Explore room volumes', 0.48],
+    fig: 'House study     /     03',
+    title: 'The threshold',
+    copy: 'A timber door pivots between two walls of glass.',
+    cta: ['Enter the living room', 0.5125],
     callouts: [
       { id: 'pivot', label: '05 · Timber Pivot Door', ox: 12, oy: -8 },
       { id: 'glazing', label: '06 · Perimeter Glazing', ox: -14, oy: -6 },
@@ -107,9 +109,9 @@ const CHAPTERS = [
     min: 0.78,
     at: 0.825,
     part: 'material',
-    fig: 'FIG. 05 / MATERIALS & FINISHES',
-    title: 'Test finishes in real time.',
-    copy: 'Tap the sofa, coffee table, or choose timber joinery below to compare how natural textures respond to daylight.',
+    fig: 'House study     /     05',
+    title: 'Material studies',
+    copy: 'Choose a finish to see it in the room.',
     callouts: [
       { id: 'sofa', label: 'Sofa Upholstery', ox: -10, oy: -10 },
       { id: 'stone', label: 'Stone Tabletop', ox: 11, oy: 8 },
@@ -119,20 +121,20 @@ const CHAPTERS = [
     min: 0.862,
     at: 0.885,
     part: 'lighting',
-    fig: 'FIG. 06 / FURNITURE & LIGHTING',
-    title: 'Fixtures and warm light pools.',
-    copy: 'Compare the pools of light cast by the pendants, vanity lights and low court bollards before returning to the full residence.',
-    cta: ['View finished residence', 0.955],
+    fig: 'House study     /     06',
+    title: 'After daylight',
+    copy: 'Warm pools of light trace a path from the court to the table.',
+    cta: ['Compare three schemes', 0.935],
     callouts: [{ id: 'pendant', label: '13 · Linear Brass Pendant', ox: 11, oy: -8 }],
   },
   {
     min: 0.92,
     at: 0.955,
     part: 'project',
-    fig: 'FIG. 07 / FINISHED RESIDENCE',
-    title: 'Three ways to inhabit the model.',
-    copy: 'Hold on the drawing as materials and light resolve. Compare three interior schemes before the camera moves out to the court.',
-    cta: ['Explore selected work', 'after-3d'],
+    fig: 'House study     /     07',
+    title: 'The residence',
+    copy: 'A low roof shelters the glazed rooms and the court.',
+    cta: ['Selected work', 'after-3d'],
     callouts: [],
   },
 ];
@@ -207,6 +209,7 @@ export function initHouseStory() {
   const calloutLabels = document.getElementById('house-callouts-labels');
   const progressBar = document.getElementById('house-progress-bar');
   const percentEl = document.getElementById('house-percent');
+  const galleryNext = document.getElementById('gallery-next');
   const phaseLabel = document.getElementById('house-phase-label');
   const swatchesEl = document.getElementById('house-swatches');
   const matNote = document.getElementById('house-mat-note');
@@ -224,7 +227,7 @@ export function initHouseStory() {
     canvas.hidden = true;
   }
 
-  journey.style.height=(travelLength+1)*100+'svh';
+  journey.style.height='calc('+travelLength*100+'svh + 100dvh)';
   const finished=createFinishReveal(canvas,()=>tick(true));
 
   const logo=createFloatingMark(canvas.parentElement,reducedMotion);
@@ -281,6 +284,18 @@ export function initHouseStory() {
     choices.append(link);
   }
   toggle.onclick = () => toggle.setAttribute('aria-expanded', String(choices.classList.toggle('expanded')));
+  function closeIndex() {
+    choices.classList.remove('expanded');
+    toggle.setAttribute('aria-expanded','false');
+  }
+  document.addEventListener('pointerdown',event=>{ if(!roomNav.contains(event.target))closeIndex(); });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && choices.classList.contains('expanded')) {
+      closeIndex();
+      toggle.focus();
+    }
+  });
+  roomNav.addEventListener('focusout',event=>{ if(!roomNav.contains(event.relatedTarget))closeIndex(); });
   let jumpTarget = null;
 
   const clamp = (n) => Math.min(1, Math.max(0, n));
@@ -293,7 +308,11 @@ export function initHouseStory() {
       work.scrollIntoView({behavior:reducedMotion.matches?'instant':'smooth'});
       return;
     }
-    const y = journey.offsetTop + scrollRange() * scrollAtCamera(Number(val));
+    const value = Number(val);
+    const position = touring && value < .36 ? 6*value/.36 :
+      travelLength*scrollAtCamera(value) + (touring ? 6-join : 0);
+    const y = journey.offsetTop + scrollRange() * position / (touring ? total : travelLength);
+    if (instant || reducedMotion.matches) displayed = position;
     jumpTarget = instant || reducedMotion.matches ? null : y;
     window.scrollTo({ top: y, behavior: instant || reducedMotion.matches ? 'instant' : 'smooth' });
     tick(true);
@@ -416,7 +435,10 @@ export function initHouseStory() {
     const ch = CHAPTERS[i];
     stage.dataset.part = ch.part;
     stage.dataset.chapter = String(i + 1);
-    if (figEl) figEl.textContent = ch.fig;
+    if (figEl) figEl.textContent = ch.roomIndex==null ? ch.fig : 'Interior     /     0'+(ch.roomIndex+1)+' of 05';
+    if(!reducedMotion.matches)stage.querySelector('.story-body').animate([
+      {transform:'translateY(12px)',opacity:0},{transform:'translateY(0)',opacity:1}
+    ], {duration:520,easing:'cubic-bezier(.22,.61,.36,1)'});
     const room=rooms[ch.roomIndex];
     stage.dataset.room=room?.id || '';
     if (titleEl) titleEl.textContent = room?.label || ch.title;
@@ -437,7 +459,7 @@ export function initHouseStory() {
       if (ch.roomIndex != null) fallback.style.backgroundImage = 'url(./assets/matched/' + selectedRoom.id + (canvas.parentElement.clientWidth<canvas.parentElement.clientHeight?'-tall':'-wide') + '-before.webp)';
       else fallback.style.removeProperty('background-image');
     }
-    toggle.textContent = 'Rooms / ' + selectedRoom.label + (ch.roomIndex == null ? '' : ' / ' + (ch.roomIndex + 1) + '/5');
+    toggle.textContent = 'Rooms';
     for (const link of choices.children) link.setAttribute('aria-current', link.textContent === selectedRoom.label ? 'step' : 'false');
     if (matPanel) matPanel.hidden = ch.part !== 'material';
     if (projPanel) projPanel.hidden = ch.part !== 'project';
@@ -465,11 +487,72 @@ export function initHouseStory() {
     }
   }
 
+  let gallery, touring=false, distance=0, displayed=0;
+  let seconds=0, lastFrame=0;
+  const join = scrollAtCamera(.36)*travelLength;
+  const total = travelLength + 6 - join;
+  const atDistance = d => touring && d < 6 ? .36*d/6 :
+      cameraAtScroll((d + (touring ? join-6 : 0))/travelLength);
+  function setGallery(enabled) {
+    if(enabled && (!house || reducedMotion.matches || navigator.connection?.saveData))return false;
+    if(!enabled && !touring)return true;
+    touring=enabled;
+    lastFrame=seconds=distance=displayed=0;
+    if(enabled) {
+      gallery ||= createGallery(house);
+      document.documentElement.classList.add('exhibiting');
+    } else {
+      gallery?.leave();
+      delete stage.dataset.gallery;
+      delete stage.dataset.seconds;
+    }
+    journey.style.height='calc('+(enabled ? total : travelLength)*100+'svh + 100dvh)';
+    window.ScrollTrigger?.refresh();
+    forceDraw=true;
+    return true;
+  }
+
+  // Keep native wheel, touch and keyboard travel. Ease in distance units, never
+  // in pose numbers (several metres of travel can be a .001 finish hold).
   function step(now) {
     raf = 0;
-    if (inStudio()) return;
-    current = target;
-
+    if (inStudio() || studioEntry.resolve().view !== 'house') return;
+    const dt = lastFrame ? Math.min(.36, Math.max(0,(now-lastFrame)/1000)) : 0;
+    lastFrame=now;
+    const wasAssembling = touring && seconds < 4.5;
+    if (wasAssembling) {
+      // Early input completes the installation under its own weight while the
+      // camera starts forward. No progress is lost and there is no scroll lock.
+      seconds = Math.min(4.5,seconds + dt*(distance>.002 ? 5.5 : 1));
+    }
+    const destination = touring && seconds<4.5 ? distance*clamp((seconds-2.95)/1.55) : distance;
+    const delta = destination-displayed;
+    const damping = touring && displayed<6 ? 11 : 20;
+    if (reducedMotion.matches || Math.abs(delta)<.001 || Math.abs(delta)>6 || !house) displayed=destination;
+    else displayed+=delta*(1-Math.exp(-damping*(dt || 1/60)));
+    if ((touring && seconds<4.5) || displayed!==distance) raf=requestAnimationFrame(step);
+    else lastFrame=0;
+    current=atDistance(displayed);
+    if(touring && displayed<6){
+      const u=displayed/6;
+      scoreAt(seconds+displayed);
+      finished.hide();
+      logo.update(0);
+      canvas.style.filter='';
+      stage.dataset.gallery=String(u);
+      stage.dataset.seconds=String(seconds);
+      stage.dataset.progress=current.toFixed(3);
+      stage.removeAttribute('data-finish');
+      galleryNext.hidden=seconds<4.05 || u>.95;
+      const prompt = u<.29 ? 'Scroll to enter' : u<.47 ? 'Read the plan' : u<.81 ? 'Build the house' : 'Step inside';
+      if (galleryNext.firstElementChild.textContent!==prompt) galleryNext.firstElementChild.textContent=prompt;
+      gallery.draw(seconds,u);
+      forceDraw=true;
+      return;
+    }
+    delete stage.dataset.gallery;
+    delete stage.dataset.seconds;
+    gallery?.leave();
     let idx = CHAPTERS.length - 1;
     while (idx > 0 && current < CHAPTERS[idx].min) idx--;
     paintChapter(idx);
@@ -499,6 +582,7 @@ export function initHouseStory() {
     finished.warm(current);
     if(stop?.id==='exterior')logo.warm();
     stage.toggleAttribute('data-finish',Boolean(stop));
+    stage.toggleAttribute('data-court',current>=.953);
     let renderScalar = reducedMotion.matches
       ? ch.at
       : current < .36 ? Math.max(.045, openingPose(current / .36)) : current;
@@ -538,13 +622,20 @@ export function initHouseStory() {
       window.dispatchEvent(new Event('house-room-change'));
     }
 
-    if (current !== target) raf = requestAnimationFrame(step);
+
   }
 
   function tick(force = false) {
+    if (studioEntry.resolve().view !== "house") {
+      document.body.classList.remove("in-wing","sign-docked");
+      return;
+    }
     const y = document.scrollingElement?.scrollTop || window.scrollY || 0;
     if (jumpTarget !== null && Math.abs(y - jumpTarget) < 2) jumpTarget = null;
-    target = cameraAtScroll(clamp((y - journey.offsetTop) / scrollRange()));
+    const fraction=clamp((y-journey.offsetTop)/scrollRange());
+    distance=fraction*(touring ? total : travelLength);
+    target=atDistance(distance);
+    stage.style.setProperty('--travel',String(fraction));
     forceDraw = forceDraw || force;
     if (!raf) {
 
@@ -560,21 +651,11 @@ export function initHouseStory() {
       .to('#opening-title span:first-child',{xPercent:-18,scaleX:1.12,ease:'power2.inOut'},0)
       .to('#opening-title span:last-child',{xPercent:24,ease:'power2.inOut'},0)
       .to('.landing-copy',{opacity:0},.15);
-    if (!reducedMotion.matches) {
-      const featured=document.getElementById('featured-projects');
-      motion.fromTo(featured.querySelector('h2'),{scaleX:.80,xPercent:8,transformOrigin:'left center'},
-        {scaleX:1,xPercent:0,ease:'none',scrollTrigger:{trigger:featured,start:'top bottom',end:'top 20%',scrub:true}});
-      const outline=document.createElement('div');
-      outline.className='house-work-frame';
-      canvas.parentElement.append(outline);
-      motion.fromTo(outline,{clipPath:'polygon(46% 47%,54% 47%,54% 53%,46% 53%)',opacity:0},
-        {clipPath:'polygon(0% 0%,100% 0%,100% 100%,0% 100%)',opacity:1,ease:'none',
-        scrollTrigger:{trigger:journey,start:()=>journey.offsetTop+scrollRange()*.992,end:()=>journey.offsetTop+scrollRange(),scrub:true}});
-    }
     window.ScrollTrigger.create({trigger:journey,start:()=>journey.offsetTop,end:()=>journey.offsetTop+scrollRange(),onUpdate:()=>tick(),invalidateOnRefresh:true});
   }
   let previousHeight = innerHeight, previousWidth = innerWidth;
   function resize() {
+    if (studioEntry.resolve().view !== "house") return;
     if ((previousHeight !== innerHeight || previousWidth !== innerWidth) && current > 0 && current < 1 && jumpTarget === null) goTo(current,true);
     previousHeight = innerHeight; previousWidth = innerWidth;
     const box = canvas.parentElement;
@@ -603,13 +684,20 @@ export function initHouseStory() {
     });
   });
 
+  galleryNext.onclick=()=>{
+    const u=displayed/6;
+    goTo(u<.29 ? .36*.45 : u<.47 ? .36*.61 : u<.81 ? .36*.825 : .3905);
+  };
   document.getElementById('house-prev-station')?.addEventListener('click', () => {
     const prevIdx = Math.max(0, activeChapter - 1);
     goTo(CHAPTERS[prevIdx].at);
   });
   document.getElementById('house-next-station')?.addEventListener('click', () => {
-    const nextIdx = Math.min(CHAPTERS.length - 1, activeChapter + 1);
-    goTo(CHAPTERS[nextIdx].at);
+    const stop=stops.find(s=>s.pose>current+.00036);
+    const next=CHAPTERS[activeChapter+1];
+    if(stop && stop.pose<=(next?.min??1))goTo(stop.pose+.0005);
+    else if(next)goTo(next.at+(next.part==='room' ? .0005 : 0));
+    else goTo('after-3d');
   });
 
   canvas.addEventListener('click', (e) => {
@@ -629,7 +717,10 @@ export function initHouseStory() {
     }, { passive: true });
   }
   window.addEventListener('resize', resize, { passive: true });
-  reducedMotion.addEventListener('change', () => tick(true));
+  reducedMotion.addEventListener('change', () => {
+    if(touring && reducedMotion.matches && distance<6) location.replace('#/');
+    else tick(true);
+  });
 
   new ResizeObserver(()=>{const box=canvas.parentElement; if(box.clientWidth && box.clientHeight){house?.setSize(box.clientWidth,box.clientHeight);tick(true);}}).observe(canvas.parentElement);
   paintChapter(0);
@@ -647,5 +738,5 @@ export function initHouseStory() {
     return variants[next][1];
   }
   if (house && window.gsap) inStudio = connectStudio(house, canvas, journey, () => tick(true), selectSample, () => {finished.hide();logo.update(1);});
-  return { goTo, tick, get progress() { return target; } };
+  return { goTo, tick, setGallery, get progress() { return target; } };
 }

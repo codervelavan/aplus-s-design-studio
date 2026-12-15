@@ -1,4 +1,4 @@
-# A+S Design Studio — Interactive 3D & Editorial Website Concept
+# A+S DESIGN STUDIO — Interactive 3D & Editorial Website Concept
 
 Open `dist/index.html` via a local static web server (for example `python -m http.server --directory dist 8000`). ES modules should be served over HTTP rather than `file://` in standard browsers.
 
@@ -7,7 +7,7 @@ The landing page uses document scroll to drive the architectural drawing, live m
 The editable teaser is in `teaser/index.jsx`. From `teaser`, run `npm install` and `npm run studio` or `npm run render`. The local Playwright/FFmpeg renderer can also export the same shot timing with `node teaser/render-local.mjs` from the project root while the site is served. Both renderers use the shared camera progress in `dist/js/opening-pose.js`.
 
 ## Structure
-- `dist/index.html`, `dist/styles/main.css`, `dist/js/`: Editorial architecture website inspired by `https://madegood.space/` for **A+S Design Studio** (`@aplussdesign.studio`, Hyderabad). Includes opening natural-language space discovery, a sticky 7-chapter scroll-driven 3D house transformation, staggered services, room study transition, featured concept dossiers, dedicated Work / Library with lightbox viewer, project detail case studies, studio overview, and local-draft consultation form.
+- `dist/index.html`, `dist/styles/main.css`, `dist/js/`: Editorial architecture website inspired by `https://madegood.space/` for **A+S DESIGN STUDIO** (`@aplussdesign.studio`, Hyderabad). Includes opening natural-language space discovery, a sticky 7-chapter scroll-driven 3D house transformation, staggered services, room study transition, featured concept dossiers, dedicated Work / Library with lightbox viewer, project detail case studies, studio overview, and local-draft consultation form.
 - `dist/reveal/`: Preserved standalone full-screen 3D house reveal experience sharing `dist/reveal/architecture.js`.
 - `DESIGN_SYSTEM.md`: Written colour tokens, typography, spacing, image ratios, leader-line annotation rules, and fallback rules.
 - `CREDITS.md` and `dist/assets/credits.html`: Asset provenance and licensing register.
@@ -25,19 +25,9 @@ node tests/house-smoke.mjs
 ```
 
 Optional environment variables: `PLAYWRIGHT_MODULE`, `CHROMIUM_BIN`, `HOUSE_URL`, `SITE_URL`, `HOUSE_SHOTS_DIR`.
-## Cinematic opening
+## Room-to-drawing opening
 
-The timeline in `dist/js/intro.js` uses fractions of the full scroll distance. Edit the assembly and title intervals there. The wash leads into a rectangular aperture over the original house. The second shot is awaiting replacement footage. Its panel position, width, and tracking keyframes need calibration against the replacement source frame before the lettering can ship.
-
-The 24 fps all-intra H.264 exports share framing and duration. The mobile encode is 640 pixels wide. Each of the 96 numbered WebP frames covers one twelfth of a second for the canvas fallback.
-
-### Browser checklist
-
-- Chrome and Firefox — scrub forward, backward, and straight to the handoff. Check the mobile encode at 375 px and with Save-Data enabled.
-- Safari on iPhone — rotate during the scrub, test slow seeks, then enable Reduce Motion and confirm the static poster and reachable house.
-- Open the library, a case study, About, Contact, and a room by URL. Check Back, Forward, menu keyboard focus, the lightbox, draft download, and the standalone reveal.
-- Run cold mobile Lighthouse on the static site. Target performance 80 or higher. Inspect the network log for intro requests on library and case study deep links.
-After encoding the approved doorway shot as clip2-scrub.mp4 and clip2-mobile.mp4, calibrate --panel-x, --panel-y and --panel-width on .cinema-stage as percentages of the uncropped source. Set secondReady in the intro config to true to enable the lazy second track. Scrub both directions and verify placement at the beginning and end of the glow before publishing.
+The home route opens with a framed courtyard image. Native scroll traces its architectural outlines into Selected Work. The separate house tour starts at `#/house` and supports existing room links. The matched landscape and portrait masters are recorded with their checksums and SVG paths in `dist/js/drawing-plates.js`. Set `document.documentElement.dataset.drawingDebug = ""` in the console to compare paths against the half-opacity image. Run `tests/drawing-entry.mjs` with SITE_URL set to the local server.
 
 ## Camera-matched house walkthrough
 
@@ -46,3 +36,15 @@ The entrance, five rooms, and final exterior each have a model snapshot and an a
 To rebuild the underlying geometry references in a separate checkout, serve `dist/` over HTTP, set `SITE_URL`, and run `node tools/house-renders/capture.mjs` from the repository root. It uses Playwright and accepts `PLAYWRIGHT_MODULE` and `CHROMIUM_BIN`. This exports the evaluated meshes, instance transforms, texture maps, camera matrices, and finish settings to `.cache/matched/`. Run Blender with `-b --python-exit-code 1 -P tools/house-renders/render.py` to rebuild the paired views, orbit, and façade projection. The optional `sign.py` build uses the Windows Georgia and Consolas fonts to generate the beveled studio lockup. Published assets live in `dist/assets/matched/`.
 
 Run `tests/matched-reveals.mjs` against the same static server to verify forward and reverse wipes, camera layer registration, the orbit endpoint, and logo visibility across routes.
+
+## Gallery introduction
+
+The first eligible homepage visit in a tab opens `#/gallery`. Scroll or press the centre cue after the 4.5-second assembly to enter the exhibition, build the miniature and reach the original walkthrough. Early scroll accelerates the assembly. Skip intro returns to the courtyard. Replay introduction starts the gallery again. Direct `#/house`, room and editorial destinations bypass this entry. Reduced motion, Save-Data and unavailable WebGL use the courtyard.
+
+The gallery uses the existing House renderer. The geometry in `dist/js/gallery-design.js` is shared by the real-time scene and the offline diffuse light bake. Use `node tools/house-renders/gallery-light.mjs` with g++ (OpenMP) and FFmpeg to regenerate the light field after geometric changes. The plinth displays the original house at 1:20 using a second camera pass. Six viewport heights replace the first portion of the tour up to camera progress 0.36. The original seven finish holds follow.
+
+The uppercase lettering is shipped in `dist/assets/gallery-sign.bin`. Rebuild from the repository root with Blender in background mode using `tools/house-renders/gallery-sign.py` on Windows with Baskerville Old Face installed. It is independent of the final exterior sign.
+
+Use Sound to enable “Light Court” and the spatial cues. The audio is fetched on first activation and pauses in the background. To reproduce the stereo loop, run `python tools/studio-score.py` with NumPy and FFmpeg. No build tools are required when serving `dist/`.
+
+Run `node tests/gallery.mjs` with SITE_URL pointing to the served dist directory including its trailing slash. The test uses Playwright and saves browser captures under `.cache/gallery`. The drawing, project and house smoke tests exercise the returning visitor route.

@@ -7,6 +7,10 @@ export function connectStudio(h, canvas, journey, restore, selectSample, suspend
   const shell = document.createElement('div');
   shell.className = 'studio-world';
   shell.hidden = true;
+  const arrival=new Image();
+  arrival.alt='';
+  arrival.className='studio-arrival';
+  shell.append(arrival);
   document.body.prepend(shell);
   const grid = document.querySelector('#featured-grid');
   const home = document.querySelector('#home-view');
@@ -78,12 +82,14 @@ export function connectStudio(h, canvas, journey, restore, selectSample, suspend
   window.ScrollTrigger?.addEventListener('refresh',measure);
   function update() {
     if (document.hidden || !stops) return;
-    const enabled = home.getClientRects().length && !lost && !reduced.matches && scrollY > stops[0];
+    const enabled = studioEntry.resolve().view === "house" && home.getClientRects().length && !lost && !reduced.matches && scrollY > stops[0];
     if (Boolean(enabled) !== active) {
       active = Boolean(enabled);
       document.body.classList.toggle('in-wing',active);
       shell.hidden = !active;
       if (active) {
+        const profile=innerWidth<innerHeight?'tall':'wide';
+        arrival.src='./assets/matched/orbit-'+profile+'-24.webp';
         suspendFilm();
         wing ||= buildWing(h);
         wing.root.visible = true;
@@ -109,6 +115,9 @@ export function connectStudio(h, canvas, journey, restore, selectSample, suspend
     const fraction=Math.max(0,Math.min(1,(scrollY-stops[i-1])/Math.max(1,stops[i]-stops[i-1])));
     const p=i===1?3*fraction:i+1+fraction;
     if(p===last && !h.wingDirty) return;
+    const opening=Math.min(1,p/.56);
+    arrival.style.opacity=String(1-opening*opening*(3-2*opening));
+    arrival.hidden=opening>=1;
     if (h.softwareRenderer) {
       const movingDpr = Math.min(.55, 480 / width);
       if (h.renderer.getPixelRatio() !== movingDpr) h.renderer.setPixelRatio(movingDpr);

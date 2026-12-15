@@ -1,6 +1,6 @@
 # Asset Credits & Licensing Register
 
-All third-party libraries, stock footage, AI concept studies, and architectural inspirations used in the **A+S Design Studio** concept website are recorded below.
+All third-party libraries, stock footage, AI concept studies, and architectural inspirations used in the **A+S DESIGN STUDIO** concept website are recorded below.
 
 ---
 
@@ -34,7 +34,7 @@ The walkthrough uses supplied landscape artwork, an olive-upholstery edit at the
 The homepage image rail uses still frames extracted from the seven credited study clips. Each figure retains its stock or generated concept designation in the lightbox.
 
 - **3D Architectural Residence Model (`dist/reveal/architecture.js`):** Original procedural Three.js geometry, procedural canvas textures (oak, walnut, stone, plaster, marble, linen fabric, woven rug), and blueprint drafting lines created specifically for this A+S prototype. Not a measured survey of a real property.
-- **Editorial Copy & Case Studies (`dist/js/data.js`):** Concept studies explicitly labelled `CONCEPT STUDY` / `REFERENCE STUDY`. Studio profile facts limited to verified public details for **A+S Design Studio** (`@aplussdesign.studio`, Hyderabad — Architecture, Interiors & Landscape).
+- **Editorial Copy & Case Studies (`dist/js/data.js`):** Concept studies explicitly labelled `CONCEPT STUDY` / `REFERENCE STUDY`. Studio profile facts limited to verified public details for **A+S DESIGN STUDIO** (`@aplussdesign.studio`, Hyderabad — Architecture, Interiors & Landscape).
 
 ---
 
@@ -47,3 +47,10 @@ As documented in `RESEARCH.md`:
 - `14islands/r3f-scroll-rig` (MIT) — Scroll-linked canvas lockstep and demand rendering pattern.
 - `coolxiaoma/masining-3d-portfolio` — Raycasting and world-space pin concept reference only (no code or assets copied).
 - `systoai-design/threejs-scroll-sites` — Single deterministic scroll progress architecture guideline.
+
+Courtyard opening and companion details — AI-generated concept study based on the A+S matched living-room artwork. The two architectural line drawings follow the landscape and portrait compositions.
+
+## Entrance gallery
+The interactive installation is an original spatial interpretation of the supplied monochrome gallery photograph. The source photograph is not served by the website. The gallery uses authored Three.js geometry, a locally computed three-bounce light field and a Blender-generated uppercase lettering mesh. The display model reuses the procedural residence, including the reflecting pool.
+
+“Light Court” is the original, locally synthesised stereo score. The render script and composition are in `tools/studio-score.py`. It uses no sampled recordings.

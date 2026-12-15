@@ -54,7 +54,7 @@ export function createFloatingMark(view,reduced){
   }
   function update(value=last){
     last=value;
-    const home=!document.querySelector('#home-view').hidden && !/^#\/(?:library|project)/.test(location.hash);
+    const home=studioEntry.resolve().view === 'house';
     mark.hidden=!home || value<=0;
     if(mark.hidden){document.body.classList.remove('sign-docked');return;}
     warm();

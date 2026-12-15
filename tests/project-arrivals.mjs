@@ -3,8 +3,9 @@ const {chromium}=await import(process.env.PLAYWRIGHT_MODULE);
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_BIN,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 try{
 const page=await browser.newPage({viewport:{width:1024,height:768}});
-await page.goto('http://127.0.0.1:8001/');
-await page.waitForSelector('#house-stage[data-progress]');
+await page.addInitScript(()=>sessionStorage.setItem('as-visited','1'));
+  await page.goto(process.env.SITE_URL || 'http://127.0.0.1:8001/');
+await page.waitForSelector('#drawing-title');
 await page.evaluate(()=>document.fonts.ready);
 const cards=page.locator('#featured-grid article');
 const set=async v=>{await page.evaluate(v=>{const g=document.querySelector('#featured-grid'),s=g.firstElementChild;

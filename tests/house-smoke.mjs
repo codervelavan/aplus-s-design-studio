@@ -117,8 +117,11 @@ try {
     if (m.type() === 'error') errors.push(`home console: ${m.text().slice(0, 220)}`);
   });
 
+  await home.addInitScript(()=>sessionStorage.setItem('as-visited','1'));
   await home.goto(homeUrl);
   await home.locator('#cinema .cinema-skip').click();
+  await home.locator('a[href="#/house"]').last().click();
+  await home.locator('#house-section').evaluate(section => section.scrollIntoView());
   await home.locator('#house-stage[data-progress]').waitFor();
   assert.equal(await home.locator('#house-fallback').isVisible(), false);
   await shot(home, 'desktop-1440-opening');
@@ -213,7 +216,8 @@ try {
       hasTouch: w < 900,
     });
     vp.on('pageerror', (e) => errors.push(`${label} pageerror: ${e.message}`));
-    await vp.goto(homeUrl, { waitUntil: 'domcontentloaded' });
+    await vp.addInitScript(()=>sessionStorage.setItem('as-visited','1'));
+  await vp.goto(homeUrl, { waitUntil: 'domcontentloaded' });
     await vp.locator('#cinema:not([hidden])').waitFor();
     const overflow = await vp.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(overflow, false, `${label} must not horizontally overflow`);
@@ -236,7 +240,8 @@ try {
       return orig.call(this, type, ...args);
     };
   });
-  await fallbackPage.goto(homeUrl);
+  await fallbackPage.addInitScript(()=>sessionStorage.setItem('as-visited','1'));
+  await fallbackPage.goto(homeUrl+'#/house');
   await fallbackPage.locator('#house-fallback').waitFor({ state: 'visible' });
   await goHomeStory(fallbackPage,.16);
   await fallbackPage.waitForFunction(() => document.querySelector('#house-stage')?.dataset.part === 'plan');
