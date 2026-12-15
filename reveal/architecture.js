@@ -303,6 +303,7 @@ export class House {
     // Site plane and reflecting court.
     const ground = box(land, cm(isPaper ? 0xe4dfd3 : 0x142823, 0.9), 0, -0.71, 0, 96, 0.4, 91);
     ground.castShadow = false;
+    this.siteGround = ground;
     box(base, this.basalt, 0, -0.38, 0, 17.4, 0.56, 14.28);
     box(base, this.stone, 0, -0.11, 0, 16.3, 0.32, 13.2);
     for (let i = 0; i < 8; i++) box(base, this.stone, 0, -0.16, 6.68 + i * 0.52, 2.45, 0.17, 0.45);
@@ -781,7 +782,7 @@ export class House {
     return { x: (0.5 + 0.5 * this.local.x) * 100, y: (0.5 - 0.5 * this.local.y) * 100, z: this.local.z };
   }
 
-  frame(p, project = -1, story = p) {
+  frame(p, project = -1, story = p, compose = null) {
     // Phases: [base, structure, walls, window, finish, ff, lighting, land]
     const stops = [
       [0.071, 0.13],
@@ -888,6 +889,7 @@ export class House {
       this.lastShadow = tick;
       this.renderer.shadowMap.needsUpdate = true;
     }
-    this.renderer.render(this.scene, this.camera);
+    if (compose) compose(this);
+    else this.renderer.render(this.scene, this.camera);
   }
 }

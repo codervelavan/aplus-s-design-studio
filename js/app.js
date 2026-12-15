@@ -1,4 +1,5 @@
 import { rooms } from './rooms.js';
+import './score.js';
 import { createScrollFilm, filmMarkup } from './scroll-film.js';
 import { initProjectWalk } from './project-walk.js';
 import {
@@ -10,12 +11,9 @@ import {
 } from './data.js';
 let houseLoad;
 function prepareHouse(){
-  return houseLoad ||= import('./house-controller.js').then(({initHouseStory})=>{
+  return houseLoad ||= import('./house-controller.js?v=gallery-1').then(({initHouseStory})=>{
     houseController=initHouseStory();
-    if(location.hash.startsWith('#/house/')){
-      const room=rooms.find(item=>location.hash==='#/house/'+item.id);
-      houseController.goTo(history.state?.houseProgress ?? room?.arrival ?? .03,true);
-    }
+
     window.ScrollTrigger?.refresh();
     return houseController;
   });
@@ -69,7 +67,7 @@ $('mobile-drawer').addEventListener('click',event=>{
   const link=event.target.closest('a');
   if(!link)return;
   setDrawer(false);
-  if(link.hash)requestAnimationFrame(()=>{const target=document.querySelector(link.hash==='#/library'?'#library-query':link.hash==='#/contact'?'#contact':link.hash==='#/about'?'#studio':'#opening-title');if(target){target.tabIndex=-1;target.focus({preventScroll:true});}});
+  if(link.hash)requestAnimationFrame(()=>{const target=document.querySelector(link.hash==='#/library'?'#library-query':link.hash==='#/contact'?'#contact':link.hash==='#/about'?'#studio':link.hash==='#/house'?'#opening-title':'#drawing-title');if(target){target.tabIndex=-1;target.focus({preventScroll:true});}});
 });
 
 // ==================== Opening Discovery Prompts ====================
@@ -589,14 +587,34 @@ function navigateTo(view, sectionId = null) {
 history.scrollRestoration = 'manual';
 const routePositions = new Map();
 let selectedFigure;
-let workReturn;
-document.addEventListener('click', (event) => {
-  const link = event.target.closest('a[href^="#/project/"]');
-  const figure = link?.closest('article')?.querySelector('img');
-  if (link?.closest('#featured-grid')) {
-    const grid=$('featured-grid'),stage=grid.firstElementChild;
-    const pin=parseFloat(getComputedStyle(stage).top)||0;
-    workReturn={hash:location.hash||'#/',link,y:scrollY,width:innerWidth,height:innerHeight,fraction:(pin-grid.getBoundingClientRect().top)/(grid.offsetHeight-stage.offsetHeight)};
+let routeRevision = 0;
+const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
+
+document.addEventListener('click', event => {
+  const link = event.target.closest('a');
+  if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (studioEntry.resolve().view === 'home' && link.hash === '#featured-projects') {
+    event.preventDefault();
+    const heading = $('featured-title');
+    heading.focus({preventScroll:true});
+    $('featured-projects').scrollIntoView({behavior:reducedMotion.matches ? 'instant' : 'smooth'});
+    return;
+  }
+  if (link.getAttribute('href') === '#/' && (location.hash === '#/' || !location.hash)) {
+    event.preventDefault();
+    scrollTo({top:0, behavior:'instant'});
+    $('drawing-title').focus({preventScroll:true});
+    return;
+  }
+  if (!link.hash.startsWith('#/project/')) return;
+  const figure = link.closest('article')?.querySelector('img');
+  if (link.closest('#featured-grid')) {
+    const grid = $('featured-grid'), stage = grid.firstElementChild;
+    const pin = parseFloat(getComputedStyle(stage).top) || 0;
+    const returnTo = {slug:link.hash.slice(10), detail:link.classList.contains('study-detail'),
+      y:scrollY, width:innerWidth, height:innerHeight,
+      fraction:(pin-grid.getBoundingClientRect().top)/Math.max(1,grid.offsetHeight-stage.offsetHeight)};
+    history.replaceState({...history.state, returnTo}, '');
   }
   selectedFigure = figure ? { route: link.hash, source: figure.currentSrc || figure.src } : undefined;
 });
@@ -615,6 +633,9 @@ function applyRoute(pendingSection = null) {
   pavilionCleanup?.();
   pavilionCleanup = undefined;
   const hash = location.hash || '#/';
+  const revision = ++routeRevision;
+  const route = studioEntry.resolve(hash);
+  document.documentElement.dataset.view = route.view;
   const changed = currentRoute !== hash;
   const fromProject = currentRoute.startsWith('#/project/');
   if (changed) routePositions.set(currentRoute, previousScroll);
@@ -627,7 +648,11 @@ function applyRoute(pendingSection = null) {
 
   document.querySelectorAll('.site-nav a[data-nav]').forEach((a) => a.removeAttribute('aria-current'));
 
-  if (hash.startsWith('#/library')) {
+  const gallery = hash === '#/gallery';
+  if(!gallery) document.documentElement.classList.remove('exhibiting');
+  if(!gallery)houseController?.setGallery(false);
+  showIntro(route.view === 'home');
+  if (route.view === 'library') {
     homeView.hidden = true;
     projView.hidden = true;
     libView.hidden = false;
@@ -638,7 +663,7 @@ function applyRoute(pendingSection = null) {
     return;
   }
 
-  if (hash.startsWith('#/project/')) {
+  if (route.view === 'project') {
     const slug = hash.replace('#/project/', '').trim();
     homeView.hidden = true;
     libView.hidden = true;
@@ -686,33 +711,57 @@ function applyRoute(pendingSection = null) {
   homeView.hidden = false;
   houseController?.tick(true);
 
-  if(fromProject && workReturn?.hash===hash){
-    const grid=$('featured-grid'),stage=grid.firstElementChild;
-    const pin=parseFloat(getComputedStyle(stage).top)||0;
-    window.scrollTo({top:workReturn.width===innerWidth && workReturn.height===innerHeight ? workReturn.y : scrollY+grid.getBoundingClientRect().top-pin+workReturn.fraction*(grid.offsetHeight-stage.offsetHeight),behavior:'instant'});
-    const restoredLink=workReturn.link;
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{
-      if(!homeView.hidden)restoredLink.focus({preventScroll:true});
-    }));
-    workReturn=undefined;
+  const saved = history.state?.returnTo;
+  if (fromProject && saved && route.view === 'home') {
+    (async () => {
+      await document.fonts.ready;
+      await nextFrame();
+      if (revision !== routeRevision || location.hash !== hash && !(hash === '#/' && !location.hash)) return;
+      window.ScrollTrigger?.refresh();
+      const grid = $('featured-grid'), stage = grid.firstElementChild;
+      const link = [...grid.querySelectorAll(saved.detail ? '.study-detail' : '.card-actions a')]
+        .find(anchor => anchor.hash === '#/project/' + saved.slug);
+      if (!link) return;
+      if (saved.width === innerWidth && saved.height === innerHeight) scrollTo({top:saved.y,behavior:'instant'});
+      else if (reducedMotion.matches) link.scrollIntoView({block:'center',behavior:'instant'});
+      else {
+        const pin = parseFloat(getComputedStyle(stage).top) || 0;
+        scrollTo({top:scrollY + grid.getBoundingClientRect().top - pin +
+          saved.fraction * (grid.offsetHeight-stage.offsetHeight), behavior:'instant'});
+      }
+      await nextFrame();
+      await nextFrame();
+      if (revision === routeRevision && studioEntry.resolve().view === 'home') link.focus({preventScroll:true});
+    })();
     return;
   }
-  if (hash.startsWith('#/house/') || hash==='#/contact' || hash==='#/about' || history.state?.studioWorld) prepareHouse();
-  if (hash.startsWith('#/house/')) {
-    const room = rooms.find(item => hash === '#/house/' + item.id);
-    if (fromProject && routePositions.has(hash)) window.scrollTo({top: routePositions.get(hash), behavior: 'instant'});
-    else houseController?.goTo(history.state?.houseProgress ?? room?.arrival ?? .03, true);
+  if (route.view === 'house') {
+    prepareHouse().then(controller => {
+      if (revision !== routeRevision || studioEntry.resolve().view !== 'house') return;
+      const room = rooms.find(item => hash === '#/house/' + item.id);
+      if(gallery) {
+        if(!controller.setGallery(true)) { location.replace('#/'); return; }
+        controller.goTo(0,true);
+        return;
+      }
+      controller.goTo(history.state?.houseProgress ?? room?.arrival ?? 0,true);
+      window.ScrollTrigger?.refresh();
+    }).catch(error=>{
+      console.error(error);
+      if(location.hash==='#/gallery') location.replace('#/');
+    });
     return;
   }
-  const targetId = pendingSection || (hash === '#/about' ? 'studio' : hash === '#/contact' ? 'contact' : !hash.startsWith('#/') ? hash.slice(1) : null);
+  const targetId = pendingSection || route.section;
   if (hash === '#/about') document.querySelector('.site-nav a[data-nav="about"]')?.setAttribute('aria-current', 'page');
   if (hash === '#/contact') document.querySelector('.site-nav a[data-nav="contact"]')?.setAttribute('aria-current', 'page');
 
-  if (changed && !targetId) window.scrollTo({ top: routePositions.get(hash) || 0, behavior: 'instant' });
+  if (changed && !targetId) window.scrollTo({ top: 0, behavior: 'instant' });
   if (changed && fromProject && !pendingSection && hash === '#featured-projects' && routePositions.has(hash)) {
     window.scrollTo({ top: routePositions.get(hash), behavior: 'instant' });
   } else if (targetId) {
     setTimeout(() => {
+      if (revision !== routeRevision) return;
       document.getElementById(targetId)?.scrollIntoView({ behavior: 'instant' });
     }, 30);
   }
@@ -727,34 +776,9 @@ renderServices();
 renderFeaturedProjects();
 renderPlateRail();
 
-initIntro();
-const nearHouse=new IntersectionObserver(entries=>{
-  if(entries.some(entry=>entry.isIntersecting)){nearHouse.disconnect();prepareHouse();}
-},{rootMargin:'120% 0px'});
-nearHouse.observe($('house-section'));
+window.ScrollTrigger?.config({ignoreMobileResize:true});
+const showIntro = initIntro();
 applyRoute();
-
-const opening = document.querySelector('.opening');
-if ('IntersectionObserver' in window && opening) {
-  new IntersectionObserver(([entry]) => {
-    $('site-header').classList.toggle('over-opening', entry.isIntersecting && entry.intersectionRatio >= .16);
-  }, { threshold: .16 }).observe(opening);
-}
-
-const smoothPreference=matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)');
-let stopSmoothing;
-function syncSmoothing(){
-  stopSmoothing?.();
-  if (!window.Lenis || !window.gsap || !window.ScrollTrigger || !smoothPreference.matches) return;
-  const lenis = new window.Lenis({lerp:.16,syncTouch:false,anchors:false,prevent:node=>Boolean(node.closest?.('dialog,[aria-modal="true"],input,textarea,select'))});
-  lenis.on('scroll',()=>window.ScrollTrigger.update());
-  const advance=seconds=>lenis.raf(seconds*1000);
-  window.gsap.ticker.add(advance);
-  stopSmoothing=()=>{window.gsap.ticker.remove(advance);lenis.destroy();stopSmoothing=null;};
-}
-
-smoothPreference.addEventListener('change',syncSmoothing);
-syncSmoothing();
 
 import { initIntro } from './intro.js';
 import { revealSections } from './transitions.js';

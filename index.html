@@ -3,27 +3,74 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="A+S Design Studio — Hyderabad architecture, interior design, and landscape practice. Interactive 3D architectural concept and studio portfolio.">
-  <script>if (!location.hash || location.hash === "#/") document.documentElement.classList.add("canyon-entry");</script>
-  <title>A+S Design Studio | Architecture, Interiors &amp; Spatial Planning</title>
-  <link rel="stylesheet" href="./styles/intro.css">
+  <meta name="description" content="A+S DESIGN STUDIO — Hyderabad architecture, interior design, and landscape practice. Interactive 3D architectural concept and studio portfolio.">
+
+  <title>A+S DESIGN STUDIO | Architecture, Interiors &amp; Spatial Planning</title>
+  <script>
+    window.studioEntry = (() => {
+      const quiet = () => matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData;
+      try {
+        if ((!location.hash || location.hash==='#/') && !quiet() && !sessionStorage.getItem('as-visited') && !history.state?.returnTo) {
+          history.replaceState({}, '', '#/gallery');
+        }
+        if(!location.hash || ['#/','#/gallery'].includes(location.hash))sessionStorage.setItem('as-visited','1');
+      } catch {}
+      if(location.hash==='#/gallery') {
+        if(quiet()) history.replaceState({},'', '#/');
+        else document.documentElement.classList.add('exhibiting');
+      }
+      const homeSections = new Map([
+        ['#/about', 'studio'], ['#/contact', 'contact'], ['#main-content', 'main-content'],
+        ...['featured-projects', 'services', 'studio', 'contact', 'cinema'].map(id => ['#' + id, id])
+      ]);
+      const routes = [
+        ['house', /^#\/gallery$/], ['house', /^#\/house(?:\/|$)/], ['library', /^#\/library$/], ['project', /^#\/project\//]
+      ];
+      function resolve(hash = location.hash) {
+        const view = routes.find(([, pattern]) => pattern.test(hash))?.[0] || 'home';
+        return { view, section: homeSections.get(hash) };
+      }
+      const profile = () => matchMedia('(max-aspect-ratio: 7/5)').matches ? 'tall' : 'wide';
+      const initial = profile();
+      const view = resolve().view;
+      document.documentElement.dataset.view = view;
+      if (view === 'home') {
+        const preload = document.createElement('link');
+        Object.assign(preload, { rel: 'preload', as: 'image', type: 'image/avif',
+          href: './assets/drawing/' + initial + '.avif', fetchPriority: 'high' });
+        document.head.append(preload);
+      }
+      return { resolve, profile, initial };
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles/intro.css?v=gallery-1">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles/main.css">
-  <script defer src="./vendor/lenis.min.js"></script>
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
-  <script type="module" src="./js/app.js"></script>
+  <link rel="stylesheet" href="./styles/main.css?v=gallery-1">
+  <link rel="stylesheet" href="./styles/journey.css?v=gallery-1">
+  <script defer fetchpriority="low" src="./vendor/gsap.min.js"></script>
+  <script defer fetchpriority="low" src="./vendor/ScrollTrigger.min.js"></script>
+  <script type="module" src="./js/app.js?v=gallery-1"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
+  <div class="gallery-controls">
+    <a id="gallery-skip" href="#/">Skip intro <svg aria-hidden="true" viewBox="0 0 18 18"><path d="M3 15 15 3M4 3h11v11"/></svg></a>
+    <button id="gallery-next" type="button" hidden><span>Scroll to enter</span>
+      <svg viewBox="0 0 18 20" aria-hidden="true"><path d="M9 1v17m-6-6 6 6 6-6"/></svg>
+    </button>
+  </div>
   <header class="site-header" id="site-header">
     <div class="header-inner wrap">
-      <a class="brand-mark" href="#/" data-nav="home" aria-label="A plus S Design Studio, home">
+      <a class="brand-mark" href="#/" data-nav="home" aria-label="A+S DESIGN STUDIO, home">
         <span class="monogram">A<span aria-hidden="true">+</span>S</span>
         <span class="brand-sub">DESIGN<br>STUDIO</span>
       </a>
 
+      <button type="button" id="tour-sound" aria-pressed="false" aria-label="Music" title="Play Light Court">
+        <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sound-label" aria-live="polite">Sound off</span>
+      </button>
       <nav class="site-nav" aria-label="Primary">
         <a href="#featured-projects">Work</a>
         <a href="#/about" data-nav="about">Studio</a>
@@ -48,7 +95,7 @@
         <button type="button" class="drawer-close" id="drawer-close" aria-label="Close navigation menu">Close ×</button>
       </div>
       <nav class="mobile-nav wrap" aria-label="Mobile navigation">
-        <a href="#/" data-nav="home">Studio Story &amp; 3D House</a>
+        <a href="#/" data-nav="home">Home</a><a href="#/house">Tour the house</a>
         <a href="#/library" data-nav="library">Library search</a>
         <a href="#/about" data-nav="about">Studio / About</a>
         <a href="#/contact" data-nav="contact">Enquire</a><a href="./reveal/">Full-screen 3D view</a>
@@ -59,17 +106,30 @@
   <main id="main-content">
     <!-- ==================== HOMEPAGE EDITORIAL STORY ==================== -->
     <div id="home-view">
-      <section id="cinema" hidden aria-label="Tower assembly">
-        <div class="cinema-stage">
-          <img class="canyon" width="1280" height="720" alt="A concrete tower assembling in a dark canyon">
-          <video muted playsinline preload="metadata" width="1280" height="720" aria-hidden="true"></video>
-          <canvas width="640" height="360" hidden aria-hidden="true"></canvas>
-          <svg class="atmosphere" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="#e9e2d3"><ellipse cx="18" cy="65" rx="29" ry="3"/><ellipse cx="80" cy="84" rx="25" ry="4"/></g><path d="M52 25L72 95H48Z" fill="#f2b25c"/></svg>
-          <div class="cinema-wash"></div>
-          <div class="cinema-copy"><small>A+S DESIGN STUDIO · HYDERABAD</small><p>From plan to room.</p><span>FIG. 01 / EXISTING SPACE · <b>0%</b></span></div>
-          <a class="cinema-skip" href="#house-section">Scroll ↓</a><i class="cinema-line" aria-hidden="true"></i>
-          <div class="cinema-loader" aria-hidden="true">0%</div>
+      <section id="cinema" aria-labelledby="drawing-title">
+        <div class="drawing-stage">
+          <div class="drawing-mast">
+            <div><p>Architecture &amp; interiors in Hyderabad</p><h1 id="drawing-title" tabindex="-1">A+S DESIGN STUDIO</h1></div>
+            <a class="cinema-skip" href="#featured-projects">Explore the work <span aria-hidden="true">↘</span></a>
+          </div>
+          <div class="drawing-plate"><div class="drawing-frame"></div></div>
+          <div class="drawing-caption"><a id="replay" href="#/gallery">Replay introduction ↗</a><span>Courtyard living room</span><small>AI-generated concept study</small></div>
         </div>
+        <template id="drawing-picture"><picture><source type="image/avif"><img fetchpriority="high" alt="Olive sofa and green stone table in a sunlit living room overlooking a planted courtyard."></picture></template>
+        <script>
+          studioEntry.picture = profile => {
+            const picture = document.querySelector('#drawing-picture').content.firstElementChild.cloneNode(true);
+            const url = './assets/drawing/' + profile;
+            picture.querySelector('source').srcset = url + '.avif';
+            picture.querySelector('img').src = url + '.webp';
+            return picture;
+          };
+          if (studioEntry.resolve().view === 'home') {
+            const frame = document.querySelector('.drawing-frame');
+            frame.dataset.profile = studioEntry.initial;
+            frame.append(studioEntry.picture(studioEntry.initial));
+          }
+        </script>
       </section>
       <!-- C & D. The Existing House & Scroll-Driven 7-Chapter 3D Transformation -->
       <section class="house-section" id="house-section" aria-labelledby="opening-title">
@@ -84,32 +144,34 @@
         <div id="house-journey" class="house-journey">
           <div id="house-stage" class="house-stage" data-part="existing" data-chapter="1">
             <div class="stage-grid">
-              <!-- Editorial Narrative Column (Never covers 3D model) -->
+              <!-- Chapter descriptions and accessible alternatives to scrolling -->
               <aside class="story-column" aria-label="Architectural chapter guide">
                 <div class="story-top-bar">
-                  <span class="mono-label" id="house-fig">FIG. 01 / EXISTING SPACE</span>
+
                   <span class="mono-muted" id="house-percent">00%</span>
                 </div>
 
-                <div class="landing-copy"><span class="mono-label">A+S DESIGN STUDIO / HYDERABAD</span><h1 id="opening-title"><span>From plan</span><span>to room.</span></h1><a class="library-entry" href="#/library">Search the library ↗</a></div><div class="story-body">
-                  <h3 id="house-title">The existing house in axonometric view.</h3>
+                <div class="landing-copy"><span class="mono-label">A+S DESIGN STUDIO / HYDERABAD</span><h2 id="opening-title"><span>From plan</span><span>to room.</span></h2><a class="library-entry" href="#/library">Search the library ↗</a></div><div class="story-body">
+                  <span class="mono-label" id="house-fig">House study     /     01</span>
+                  <h3 id="house-title">The plan</h3>
                   <p id="house-copy">
                     A single-storey residence on a shallow plinth with a reflecting court. Scroll to peel back the architecture layer by layer.
                   </p>
                   <button type="button" class="btn-primary btn-sm" id="house-cta">Begin the transformation</button>
                 </div>
 
-                <!-- Room selector (visible during Chapter 04 Room Volumes) -->
+                <!-- The same set of destinations is available across the tour. -->
                 <nav id="house-room-nav" class="sub-pills" aria-label="Interior room stops" hidden>
                   <button id="house-room-toggle" aria-expanded="false" aria-controls="house-room-choices">Rooms</button>
-                  <div id="house-room-choices"></div><a href="#featured-projects">Skip to selected work</a>
+                  <div id="house-room-choices"></div><a href="#featured-projects" aria-label="Skip to selected work">Selected work ↗</a>
+                  <button type="button" id="house-next-station" aria-label="Next chapter">Next <span aria-hidden="true">↓</span></button>
+                  <div class="tour-rule" aria-hidden="true"></div>
                 </nav>
 
                 <!-- Material Atelier (visible during Chapter 05 Materials & Finishes) -->
                 <section id="house-materials" class="atelier-box" aria-label="Live 3D material finishes" hidden>
                   <div class="box-head">
-                    <span class="mono-label">MATERIAL ATELIER</span>
-                    <span class="mono-muted">LIVE WEBGL</span>
+                    <span class="mono-label">MATERIAL STUDIES</span>
                   </div>
                   <div class="sub-pills" role="group" aria-label="Select architectural element">
                     <button type="button" data-mat-obj="sofa" aria-pressed="true">Sofa</button>
@@ -124,13 +186,12 @@
                 <!-- Concept Exhibition (visible during Chapter 07 Finished Residence) -->
                 <section id="house-projects" class="atelier-box" aria-label="Concept residence schemes" hidden>
                   <div class="box-head">
-                    <span class="mono-label">CONCEPT EXHIBITION</span>
-                    <span class="mono-muted">3 SCHEMES</span>
+                    <span class="mono-label">INTERIOR SCHEMES</span>
                   </div>
                   <div class="exhibit-list" role="group" aria-label="Select concept scheme">
-                    <button type="button" data-exhibit="0" aria-pressed="true"><span>01 / LIVING</span>Sandstone Court</button>
-                    <button type="button" data-exhibit="1" aria-pressed="false"><span>02 / KITCHEN</span>Olive Pavilion</button>
-                    <button type="button" data-exhibit="2" aria-pressed="false"><span>03 / SUITE</span>Night Garden</button>
+                    <button type="button" data-exhibit="0" aria-pressed="true"><span>01</span>Sandstone Court</button>
+                    <button type="button" data-exhibit="1" aria-pressed="false"><span>02</span>Olive Pavilion</button>
+                    <button type="button" data-exhibit="2" aria-pressed="false"><span>03</span>Night Garden</button>
                   </div>
                   <p class="atelier-desc" id="house-project-note" aria-live="polite">
                     Pale oat linen paired with ivory marble and smoked walnut joinery. Concept study only.
@@ -179,11 +240,11 @@
         <div class="section-head">
           <div>
             <p class="mono-label">SELECTED WORK</p>
-            <h2 id="featured-title">Walk through the studies.</h2>
+            <h2 id="featured-title" tabindex="-1">Walk through the studies.</h2>
           </div>
           <div class="head-action">
-            <p class="section-note">Four concept studies in space, materials and light.</p>
-            <a href="#/library" data-nav="library" class="text-link">Browse Work / Library →</a>
+            <a href="#/house" class="text-link">Tour the house →</a>
+            <a href="#/library" data-nav="library" class="text-link">Browse the library →</a>
           </div>
         </div>
 
@@ -213,6 +274,7 @@
           </div>
           <a href="#/library" class="text-link">Open the library →</a>
         </div>
+        <div class="material-strip"><figure><img loading="lazy" src="./assets/material/stone.webp" alt="Rounded green stone edge"><figcaption>Rounded green stone edge</figcaption></figure><figure><img loading="lazy" src="./assets/material/olive.webp" alt="Olive upholstery seam"><figcaption>Olive upholstery seam</figcaption></figure><figure><img loading="lazy" src="./assets/material/walnut.webp" alt="Walnut cabinet reveal"><figcaption>Walnut cabinet reveal</figcaption></figure></div><p class="mono-label">AI-generated concept study</p>
         <div class="plate-list" id="plate-list" aria-label="Reference photographs"></div>
         <nav class="plate-controls" aria-label="Browse photographs">
           <button type="button" class="btn-outline" id="plate-prev">← Previous</button>
@@ -225,9 +287,9 @@
         <div class="wrap studio-grid">
           <div>
             <p class="mono-label">STUDIO / ABOUT</p>
-            <h2 id="studio-title">A+S Design Studio</h2>
+            <h2 id="studio-title">A+S DESIGN STUDIO</h2>
             <p class="studio-lead">
-              Based in Hyderabad, A+S Design Studio works across architecture, interior design, landscape, and spatial planning. Our work prioritises climatic response, natural daylight, and restrained material palettes built to age gracefully.
+              Based in Hyderabad, A+S DESIGN STUDIO works across architecture, interior design, landscape, and spatial planning. Our work prioritises climatic response, natural daylight, and restrained material palettes built to age gracefully.
             </p>
             <div class="studio-facts">
               <div><span class="mono-muted">PRACTICE</span><strong>Architecture · Interiors · Landscape</strong></div>

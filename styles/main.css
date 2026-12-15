@@ -1486,36 +1486,36 @@ html {scroll-behavior:auto;scrollbar-gutter:stable}
 .studio-world canvas { display:block; width:100%; height:100% }
 body.in-wing main,body.in-wing footer { position:relative }
 body.in-wing #featured-projects { padding-top:70svh; background:transparent }
-.has-studio-world #featured-projects .section-head { padding:1.5rem }
+html[data-view="house"] .has-studio-world #featured-projects .section-head { padding:1.5rem }
 body.in-wing #featured-projects .section-head {background:#ece7dcf2}
 body.in-wing #home-view .is-project-walk :is(.project-walk-stage,.project-card) { background:transparent }
 body.in-wing #home-view .is-project-walk .project-card-media { visibility:hidden }
 body.in-wing #home-view :is(.services,.plate-section,.studio-band,.contact-band) { background:#ece7dcf5; margin-block:28svh; padding:clamp(16px,4vw,64px) }
 .lenis.lenis-smooth { scroll-behavior:auto!important }
 @media (prefers-reduced-motion:no-preference){
- .has-studio-world #home-view #featured-projects { padding-top:70svh }
- .has-studio-world #home-view :is(.services,.plate-section,.studio-band,.contact-band) {margin-block:28svh}
+ html[data-view="house"] .has-studio-world #home-view #featured-projects { padding-top:70svh }
+ html[data-view="house"] .has-studio-world #home-view :is(.services,.plate-section,.studio-band,.contact-band) {margin-block:28svh}
 }
 body.in-wing #home-view #featured-projects {background:transparent}
 body.in-wing #featured-projects .section-head {color:#242920}
 .world-samples {display:flex;gap:.5rem; flex-wrap:wrap;margin-block:1rem}
 body.in-wing #studio { color:#242920 }
 @media(min-width:820px){
- .has-studio-world #home-view :is(.services,.plate-section,.studio-band,.contact-band) { width:min(61vw,980px);margin-left:auto;margin-right:2vw; }
+ html[data-view="house"] .has-studio-world #home-view :is(.services,.plate-section,.studio-band,.contact-band) { width:min(61vw,980px);margin-left:auto;margin-right:2vw; }
  body.in-wing #studio .studio-grid {width:100%;grid-template-columns:1fr}
 }
 body.in-wing.over-exhibit {cursor:pointer}
-body:not(.has-studio-world) #home-view :is(#featured-projects,#services,#contact)::before {content:"";display:block;aspect-ratio:16/9;background:var(--wing-still) center/cover;margin-bottom:2rem}
+html[data-view="house"] body:not(.has-studio-world) #home-view :is(#featured-projects,#services,#contact)::before {content:"";display:block;aspect-ratio:16/9;background:var(--wing-still) center/cover;margin-bottom:2rem}
 #featured-projects {--wing-still:url("../assets/room-views/court.jpg")}
 #services {--wing-still:url("../assets/room-views/worktable.jpg")}
 #contact {--wing-still:url("../assets/room-views/desk.jpg")}
 @media(prefers-reduced-motion:reduce){
- #home-view :is(#featured-projects,#services,#contact)::before {content:"";display:block;aspect-ratio:16/9;background:var(--wing-still) center/cover;margin-bottom:2rem}
+ html[data-view="house"] #home-view :is(#featured-projects,#services,#contact)::before {content:"";display:block;aspect-ratio:16/9;background:var(--wing-still) center/cover;margin-bottom:2rem}
 }
 body.in-wing .site-header {backdrop-filter:none}
 
 .living-compare {position:absolute;right:4%;bottom:17%;z-index:14;background:#ece7dc;color:#21251f}.living-compare[hidden]{display:none}
-@media(min-width:820px){.has-studio-world #studio>.wrap{width:100%;min-width:0}.has-studio-world #home-view :is(.services,.studio-band,.contact-band,.plate-section){min-width:0;overflow-x:clip}}
+@media(min-width:820px){html[data-view="house"] .has-studio-world #studio>.wrap{width:100%;min-width:0}html[data-view="house"] .has-studio-world #home-view :is(.services,.studio-band,.contact-band,.plate-section){min-width:0;overflow-x:clip}}
 .matched-finish{position:absolute;inset:0;z-index:4;overflow:hidden;pointer-events:none;mask-image:linear-gradient(to right,#000 calc(var(--edge) - 1%),transparent calc(var(--edge) + 1%))}
 .matched-finish>img,.matched-finish>canvas{position:absolute;top:0;left:50%;height:100%;width:100%;max-width:none;object-fit:cover;transform:translateX(-50%)}
 .house-stage[data-finish] :is(.room-pointer,#house-callouts-svg,#house-callouts-labels){visibility:hidden}
@@ -1527,3 +1527,6 @@ body.menu-open .house-sign{visibility:hidden}
 
 .house-fallback[data-matched]{background-size:cover;background-position:center}
 .house-fallback[data-matched] .fallback-diagram{visibility:hidden}
+
+.drawing-rule {height:1px;background:var(--rule-strong);margin-bottom:1.25rem}
+html:not([data-view="house"]) :is(.world-samples,.studio-world,.house-sign){display:none}
