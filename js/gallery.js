@@ -118,7 +118,7 @@ export function createGallery(h){
   function draw(t,u){
     active=true;last=[t,u];
     root.classList.add('exhibiting');
-    root.classList.toggle('ready',t>.51);
+    root.classList.add('ready');
     const w=canvas.parentElement.clientWidth, height=canvas.parentElement.clientHeight;
     if(!w || !height)return;
     if(h.camera.aspect!==w/height || renderer.getSize(new T.Vector2()).x!==w)h.setSize(w,height);

@@ -9,7 +9,7 @@ import { rooms } from './rooms.js';
 
 import { openingPose } from './opening-pose.js';
 import { scoreAt } from './score.js';
-import { createGallery } from './gallery.js?v=caps-1';
+import { createGallery } from './gallery.js?v=scroll-2';
 import { House } from '../reveal/architecture.js';
 
 const CHAPTERS = [
@@ -309,8 +309,8 @@ export function initHouseStory() {
       return;
     }
     const value = Number(val);
-    const position = touring && value < .36 ? 6*value/.36 :
-      travelLength*scrollAtCamera(value) + (touring ? 6-join : 0);
+    const position = touring && value < .36 ? galleryLength*value/.36 :
+      travelLength*scrollAtCamera(value) + (touring ? galleryLength-join : 0);
     const y = journey.offsetTop + scrollRange() * position / (touring ? total : travelLength);
     if (instant || reducedMotion.matches) displayed = position;
     jumpTarget = instant || reducedMotion.matches ? null : y;
@@ -488,23 +488,27 @@ export function initHouseStory() {
   }
 
   let gallery, touring=false, distance=0, displayed=0;
-  let seconds=0, lastFrame=0;
+  let lastFrame=0;
+  // A single reversible scroll path. The opening is a construction track,
+  // followed by a separate stretch of travel through the aperture.
+  const assemblyLength=2.5, crossingLength=6;
+  const galleryLength=assemblyLength+crossingLength;
   const join = scrollAtCamera(.36)*travelLength;
-  const total = travelLength + 6 - join;
-  const atDistance = d => touring && d < 6 ? .36*d/6 :
-      cameraAtScroll((d + (touring ? join-6 : 0))/travelLength);
+  const total = travelLength + galleryLength - join;
+  const atDistance = d => touring && d < galleryLength ? .36*d/galleryLength :
+      cameraAtScroll((d + (touring ? join-galleryLength : 0))/travelLength);
   function setGallery(enabled) {
     if(enabled && (!house || reducedMotion.matches || navigator.connection?.saveData))return false;
     if(!enabled && !touring)return true;
     touring=enabled;
-    lastFrame=seconds=distance=displayed=0;
+    lastFrame=distance=displayed=0;
     if(enabled) {
       gallery ||= createGallery(house);
       document.documentElement.classList.add('exhibiting');
     } else {
       gallery?.leave();
       delete stage.dataset.gallery;
-      delete stage.dataset.seconds;
+      delete stage.dataset.assembly;
     }
     journey.style.height='calc('+(enabled ? total : travelLength)*100+'svh + 100dvh)';
     window.ScrollTrigger?.refresh();
@@ -519,39 +523,35 @@ export function initHouseStory() {
     if (inStudio() || studioEntry.resolve().view !== 'house') return;
     const dt = lastFrame ? Math.min(.36, Math.max(0,(now-lastFrame)/1000)) : 0;
     lastFrame=now;
-    const wasAssembling = touring && seconds < 4.5;
-    if (wasAssembling) {
-      // Early input completes the installation under its own weight while the
-      // camera starts forward. No progress is lost and there is no scroll lock.
-      seconds = Math.min(4.5,seconds + dt*(distance>.002 ? 5.5 : 1));
-    }
-    const destination = touring && seconds<4.5 ? distance*clamp((seconds-2.95)/1.55) : distance;
-    const delta = destination-displayed;
-    const damping = touring && displayed<6 ? 11 : 20;
-    if (reducedMotion.matches || Math.abs(delta)<.001 || Math.abs(delta)>6 || !house) displayed=destination;
+    const delta = distance-displayed;
+    const damping = touring && displayed<galleryLength ? 10 : 20;
+    if (reducedMotion.matches || Math.abs(delta)<.001 || Math.abs(delta)>galleryLength || !house) displayed=distance;
     else displayed+=delta*(1-Math.exp(-damping*(dt || 1/60)));
-    if ((touring && seconds<4.5) || displayed!==distance) raf=requestAnimationFrame(step);
+    if (displayed!==distance) raf=requestAnimationFrame(step);
     else lastFrame=0;
     current=atDistance(displayed);
-    if(touring && displayed<6){
-      const u=displayed/6;
-      scoreAt(seconds+displayed);
+    if(touring && displayed<galleryLength){
+      const assembly=clamp(displayed/assemblyLength);
+      const u=clamp((displayed-assemblyLength)/crossingLength);
+      // The first block begins at .48 on the authored animation track.
+      const t=.48+4.02*assembly;
+      scoreAt(t+u*crossingLength);
       finished.hide();
       logo.update(0);
       canvas.style.filter='';
       stage.dataset.gallery=String(u);
-      stage.dataset.seconds=String(seconds);
+      stage.dataset.assembly=String(assembly);
       stage.dataset.progress=current.toFixed(3);
       stage.removeAttribute('data-finish');
-      galleryNext.hidden=seconds<4.05 || u>.95;
-      const prompt = u<.29 ? 'Scroll to enter' : u<.47 ? 'Read the plan' : u<.81 ? 'Build the house' : 'Step inside';
+      galleryNext.hidden=u>.95;
+      const prompt = assembly<.92 ? 'Scroll to build' : u<.29 ? 'Scroll to enter' : u<.43 ? 'Read the plan' : u<.81 ? 'Build the house' : 'Step inside';
       if (galleryNext.firstElementChild.textContent!==prompt) galleryNext.firstElementChild.textContent=prompt;
-      gallery.draw(seconds,u);
+      gallery.draw(t,u);
       forceDraw=true;
       return;
     }
     delete stage.dataset.gallery;
-    delete stage.dataset.seconds;
+    delete stage.dataset.assembly;
     gallery?.leave();
     let idx = CHAPTERS.length - 1;
     while (idx > 0 && current < CHAPTERS[idx].min) idx--;
@@ -685,8 +685,9 @@ export function initHouseStory() {
   });
 
   galleryNext.onclick=()=>{
-    const u=displayed/6;
-    goTo(u<.29 ? .36*.45 : u<.47 ? .36*.61 : u<.81 ? .36*.825 : .3905);
+    const u=(displayed-assemblyLength)/crossingLength;
+    const to=displayed<assemblyLength*.92?0:u<.43?.45:u<.60?.61:u<.81?.825:1;
+    goTo(to===1?.3905:.36*(assemblyLength+crossingLength*to)/galleryLength);
   };
   document.getElementById('house-prev-station')?.addEventListener('click', () => {
     const prevIdx = Math.max(0, activeChapter - 1);
@@ -718,7 +719,7 @@ export function initHouseStory() {
   }
   window.addEventListener('resize', resize, { passive: true });
   reducedMotion.addEventListener('change', () => {
-    if(touring && reducedMotion.matches && distance<6) location.replace('#/');
+    if(touring && reducedMotion.matches && distance<galleryLength) location.replace('#/');
     else tick(true);
   });
 
