@@ -39,9 +39,9 @@ Run `tests/matched-reveals.mjs` against the same static server to verify forward
 
 ## Gallery introduction
 
-The first eligible homepage visit in a tab opens `#/gallery`. Scroll or press the centre cue after the 4.5-second assembly to enter the exhibition, build the miniature and reach the original walkthrough. Early scroll accelerates the assembly. Skip intro returns to the courtyard. Replay introduction starts the gallery again. Direct `#/house`, room and editorial destinations bypass this entry. Reduced motion, Save-Data and unavailable WebGL use the courtyard.
+The first eligible homepage visit in a tab opens `#/gallery`. The installation stays empty until the visitor scrolls, swipes or activates the centre button. The first 2.5 viewport heights assemble and light the installation. The next six cross the opening, approach the miniature and reach the original walkthrough. All these steps reverse with scrolling. Skip intro returns to the courtyard. Replay introduction starts the gallery again. Direct `#/house`, room and editorial destinations bypass this entry. Reduced motion, Save-Data and unavailable WebGL use the courtyard.
 
-The gallery uses the existing House renderer. The geometry in `dist/js/gallery-design.js` is shared by the real-time scene and the offline diffuse light bake. Use `node tools/house-renders/gallery-light.mjs` with g++ (OpenMP) and FFmpeg to regenerate the light field after geometric changes. The plinth displays the original house at 1:20 using a second camera pass. Six viewport heights replace the first portion of the tour up to camera progress 0.36. The original seven finish holds follow.
+The gallery uses the existing House renderer. The geometry in `dist/js/gallery-design.js` is shared by the real-time scene and the offline diffuse light bake. Use `node tools/house-renders/gallery-light.mjs` with g++ (OpenMP) and FFmpeg to regenerate the light field after geometric changes. The plinth displays the original house at 1:20 using a second camera pass. The tour joins the house at camera progress 0.36. The original seven finish holds follow.
 
 The uppercase lettering is shipped in `dist/assets/gallery-sign.bin`. Rebuild from the repository root with Blender in background mode using `tools/house-renders/gallery-sign.py` on Windows with Baskerville Old Face installed. It is independent of the final exterior sign.
 

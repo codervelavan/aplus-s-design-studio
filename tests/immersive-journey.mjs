@@ -26,7 +26,7 @@ async function visit(width,height,route=''){
     const samples=window.framesSeen=[];
     const record=t=>{
       const el=document.getElementById('house-stage');
-      if(el?.dataset.gallery) samples.push([t,+el.dataset.seconds,+el.dataset.gallery]);
+      if(el?.dataset.gallery) samples.push([t,+el.dataset.assembly,+el.dataset.gallery]);
       if (samples.length<1500) requestAnimationFrame(record);
     };
     requestAnimationFrame(record);
@@ -43,7 +43,16 @@ try{
   await button.click();
   await wait(page,()=>window.music[0]?.audio.currentTime>.19 && window.music[0].peak()>.002);
   assert.equal(await button.getAttribute('aria-pressed'),'true');
-  await wait(page,()=>Number(document.querySelector('#house-stage').dataset.seconds)>=4.5);
+  const position=()=>page.evaluate(()=>Number(document.querySelector('#house-stage').dataset.assembly));
+  assert.equal(await position(),0,'sound must not start the assembly');
+  await page.mouse.wheel(0,800);
+  await wait(page,()=>Math.abs(+document.querySelector('#house-stage').dataset.assembly-.4)<.001);
+  await page.waitForTimeout(650);
+  assert.ok(Math.abs(await position()-.4)<.001);
+  await page.mouse.wheel(0,-400);
+  await wait(page,()=>Math.abs(+document.querySelector('#house-stage').dataset.assembly-.2)<.001);
+  await page.locator('#gallery-next').click();
+  await wait(page,()=>Number(document.querySelector('#house-stage').dataset.assembly)>.999);
   await page.screenshot({path:frameDir+'/lit.jpg',quality:94});
   console.log('Assembly samples + elapsed ms',await page.evaluate(()=>[framesSeen.length,Math.round(framesSeen.at(-1)[0]-framesSeen[0][0])]));
   await page.locator('#gallery-next').click();
@@ -83,7 +92,7 @@ try{
   await phone.locator('#tour-sound').tap();
   await wait(phone,()=>music[0]?.peak()>.001);
   await phone.mouse.wheel(0,380);
-  await wait(phone,()=>+document.querySelector('#house-stage').dataset.gallery>.07);
+  await wait(phone,()=>+document.querySelector('#house-stage').dataset.assembly>.15);
   const frames=await phone.evaluate(()=>framesSeen);
   assert.ok(frames.length>5);
   assert.ok(frames.every((f,i)=>!i || f[1]>=frames[i-1][1]));

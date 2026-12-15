@@ -11,7 +11,7 @@ import {
 } from './data.js';
 let houseLoad;
 function prepareHouse(){
-  return houseLoad ||= import('./house-controller.js?v=gallery-1').then(({initHouseStory})=>{
+  return houseLoad ||= import('./house-controller.js?v=scroll-2').then(({initHouseStory})=>{
     houseController=initHouseStory();
 
     window.ScrollTrigger?.refresh();

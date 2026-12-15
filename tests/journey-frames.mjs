@@ -23,7 +23,7 @@ try {
     page.on('console', msg => { if(msg.type()==='error') errors.push(msg.text().slice(0,700)); });
     await page.addInitScript(()=>sessionStorage.setItem('as-visited','1'));
     await page.goto(url+'#/'+(route==='home'?'':route));
-    if (route==='gallery') await page.waitForFunction(()=>Number(document.querySelector('#house-stage').dataset.seconds)>=4.5);
+    if (route==='gallery') await page.waitForSelector('#house-stage[data-assembly]');
     if (route==='house') await page.waitForSelector('#house-stage[data-progress]');
     await page.evaluate(()=>document.fonts.ready);
     for (const frame of frames) {
@@ -38,14 +38,14 @@ try {
               +(grid.offsetHeight-stage.offsetHeight)*(Number(frame.slice(7))+.68)/4;
         } else if(frame==='court')top=get('#cinema').offsetHeight+get('#cinema').offsetTop-innerHeight;
         else if(isNaN(frame))top=get('#'+(frame==='work'?'featured-projects':frame)).getBoundingClientRect().top+scrollY-68;
-        else if (route==='gallery')top=j.offsetTop+Number(frame)*6*innerHeight;
+        else if (route==='gallery')top=j.offsetTop+(2.5+Number(frame)*6)*innerHeight;
         else if (route==='house')top=j.offsetTop+(j.offsetHeight-s.offsetHeight)*(await import('./js/landing-travel.js')).scrollAtCamera(Number(frame));
         scrollTo({top,behavior:'instant'});
         return top;
       },{frame,route});
       if (!isNaN(frame) && route!=='home') await page.waitForFunction(({f,r})=>{
         const d = document.querySelector('#house-stage').dataset;
-        if (r==='gallery') return f>=1 ? !d.gallery : Math.abs(+d.gallery-f)<.001;
+        if (r==='gallery') return f>=1 ? !d.gallery : +d.assembly>.999 && Math.abs(+d.gallery-f)<.001;
         return Math.abs(+d.progress-f)<.00061 || (f===1 && document.body.classList.contains('in-wing'));
       },{f:Number(frame),r:route},{timeout:9000});
       await page.waitForTimeout(Number(process.env.PAUSE || (isNaN(frame)?650:300)));
