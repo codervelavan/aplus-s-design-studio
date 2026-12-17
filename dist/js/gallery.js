@@ -13,18 +13,18 @@ function route(u,aspect,t){
   const portrait=1-S(aspect,.42,.98);
   const narrow=1-S(aspect,.9,1.48);
   const advance=S(t,0,4.5);
-  const build=clamp((u-.45)/.37,0,1);
-  const orbit=S(u,.34,.54);
+  const build=clamp((u-.55)/.25,0,1);
+  const orbit=S(u,.78,.94);
   const radius=mix(2.22+narrow*.28+portrait*.24,1.51+narrow*.37+portrait*.29,S(u,.45,.87));
   const angle=mix(.65,.43,S(u,.51,.88))-.2*portrait;
   const origin=V(...modelCentre);
   origin.y=mix(.8797,modelCentre[1],S(build,.005,.21));
   const eye=V(-6.8+advance*.7,1.57,13.36+portrait*1.65-advance*.76);
-  eye.x=mix(eye.x,portal,S(u,0,.19));
-  eye.z=mix(eye.z,-4.93,S(u,0,.368));
+  eye.x=mix(eye.x,portal,S(u,0,.15));
+  eye.z=mix(eye.z,-4.93,S(u,0,.46));
   eye.x+=orbit*radius*Math.sin(angle);
   eye.z=mix(eye.z,-8+radius*Math.cos(angle),orbit);
-  eye.y=mix(eye.y,mix(2.18+portrait*.28,1.59+portrait*.39,S(u,.47,.85)),S(u,.315,.467));
+  eye.y=mix(eye.y,mix(2.18+portrait*.28,1.59+portrait*.39,S(u,.47,.85)),S(u,.64,.91));
   const aim=V(-.12,4.36-advance*.21,.25);
   aim.lerp(V(signCentre[0]+.38,2.91,.52),S(u,0,.135));
   aim.lerp(V(portal,1.58,-3.63),S(u,.082,.211));
@@ -46,6 +46,7 @@ export function createGallery(h){
   let sign,active=false,last=[];
   const refresh=()=>{if(active)draw(...last);};
   const light=galleryLight(h,refresh);
+  const furnish=salon(room);
   const solids={};
   for(const part of parts){
     const mesh=new T.Mesh(volumeGeometry(part),light.material(part));
@@ -124,8 +125,8 @@ export function createGallery(h){
     if(h.camera.aspect!==w/height || renderer.getSize(new T.Vector2()).x!==w)h.setSize(w,height);
     camera.aspect=w/height;
     const {eye,aim,origin,fov,build}=route(u,camera.aspect,t);
-    const join=S(u,.824,1);
-    assemble(t);
+    const join=S(u,.9,1);
+    assemble(t);furnish(u);
     const galleryPass=()=>{
       camera.position.copy(eye);
       camera.lookAt(aim);
@@ -134,7 +135,7 @@ export function createGallery(h){
     };
     camera.fov=fov;
     camera.zoom=1;
-    if(u<.09) { galleryPass();return; }
+    if(u<.015) { galleryPass();return; }
 
     const p=.064+.296*build;
     h.frame(p,-1,p,()=>{
@@ -179,4 +180,45 @@ export function createGallery(h){
     });
   }
   return {draw,leave};
+}
+ 
+function salon(scene){
+  const set=new T.Group();
+  scene.add(set);
+  const box=new T.BoxGeometry(), ball=new T.SphereGeometry(.5,16,12);
+  function piece(x,y,z,w,h,d,color,geometry=box,parent=set){
+    const m=new T.Mesh(geometry,new T.MeshStandardMaterial({color,roughness:.85}));
+    m.position.set(x,y,z);m.scale.set(w,h,d);parent.add(m);return m;
+  }
+  const strips=[];
+  for(const x of [.9,2.86]){
+    for(const y of [.055,2.76]) strips.push(piece(x,y,-2.35,.034,.032,3.05,0xffdfaa,box,scene));
+    for(let i=0;i<22;i++) piece(x,.49,-3.78+i*.135,.04,.8,.022,0xcab79e,box,scene);
+  }
+  piece(1.88,1.98,-11.41,8,4,.12,0xcbbba1);
+  piece(1.4,1.35,-11.32,3.7,3.7,.045,0x717959,ball);
+  for(let i=0;i<36;i++)piece(3.1+i*.083,2,-11.24,.063,4,.12,i%3?0x71432a:0x855435);
+  piece(1.88,3.91,-9,8,.12,5,0xffe6bc,box,scene);
+  piece(1.88,.013,-8.4,5,.022,4.1,0xac987b,box,scene);
+  for(let i=0;i<4;i++){
+    const x=.6+i*.77;
+    piece(x,.24,-10.25,.765,.43,.91,0xd9ccb3);
+    piece(x,.63,-10.62,.765,.55,.25,0xefe2ce).rotation.x=-.13;
+    if(i!==1)piece(x,.63,-10.38,.56,.48,.26,i===2?0xb96740:0x858462,ball).rotation.z=.22;
+  }
+  for(const x of [-.43,4.24]){
+    piece(x,.32,-9.75,.57,.64,.57,0x937860,new T.CylinderGeometry(.5,.39,1,24));
+    for(let i=0;i<17;i++){
+      const a=i*2.4;
+      piece(x+.22*Math.sin(a),1+i*.029,-9.75+.21*Math.cos(a),.24,1+i*.045,.11,i%2?0x526039:0x33452c,ball).rotation.z=-.51*Math.sin(a);
+    }
+  }
+  const sun=new T.PointLight(0xffdfab,0,8);
+  sun.position.set(-.1,2.75,-9);scene.add(sun);
+  return u=>{
+    const q=S(u,.36,.55);
+    set.scale.y=Math.max(.001,q);set.visible=q>0;
+    sun.intensity=21*q;
+    for(const m of strips)m.material.emissive.setRGB(3,1.75,.75).multiplyScalar(S(u,.14,.3));
+  };
 }
