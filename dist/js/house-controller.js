@@ -1,3 +1,4 @@
+import {orchestration} from './score.js';
 import { readFinishes, saveFinishes } from './finishes.js';
 import { connectStudio } from './connect-studio.js';
 import { cameraAtScroll, scrollAtCamera } from './landing-travel.js';
@@ -535,7 +536,7 @@ export function initHouseStory() {
       const u=clamp((displayed-assemblyLength)/crossingLength);
       // The first block begins at .48 on the authored animation track.
       const t=.48+4.02*assembly;
-      scoreAt(t+u*crossingLength);
+      orchestration('entrance');scoreAt(t+u*crossingLength);
       finished.hide();
       logo.update(0);
       canvas.style.filter='';
@@ -556,6 +557,7 @@ export function initHouseStory() {
     let idx = CHAPTERS.length - 1;
     while (idx > 0 && current < CHAPTERS[idx].min) idx--;
     paintChapter(idx);
+    orchestration(rooms[CHAPTERS[idx].roomIndex]?.id || (current>.78?'exterior':'entrance'));
 
     const intro = current < .085;
     stage.toggleAttribute('data-intro',intro);

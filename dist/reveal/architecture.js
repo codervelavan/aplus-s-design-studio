@@ -239,6 +239,7 @@ export class House {
     this.timberJoinery = this.walnut.clone();
     this.stone = pm('stone', 0.74, 1);
     this.plaster = pm('plaster', 0.88, 1);
+    this.paint=[0,1,2].map(()=>this.plaster.clone());
     this.marble = pm('marble', 0.37, 1);
     this.fabric = pm('fabric', 0.93, 1);
     this.upholstery = this.fabric.clone();
@@ -347,9 +348,9 @@ export class House {
     }
     box(walls, this.basalt, 6.68, 1.88, 6.48, 2.5, 3.75, 0.28);
     box(walls, this.stone, -6.57, 1.88, 6.48, 2.71, 3.75, 0.28);
-    box(walls, this.plaster, 4.95, 1.53, 0.95, 4.95, 3.06, 0.16);
-    box(walls, this.plaster, 7.27, 1.53, 1.89, 0.17, 3.06, 1.94);
-    box(walls, this.plaster, 2.09, 1.49, -4.75, 0.16, 2.98, 3.43);
+    box(walls, this.paint[0], 4.95, 1.53, 0.95, 4.95, 3.06, 0.16);
+    box(walls, this.paint[1], 7.27, 1.53, 1.89, 0.17, 3.06, 1.94);
+    box(walls, this.paint[2], 2.09, 1.49, -4.75, 0.16, 2.98, 3.43);
 
     // Glazing bays & pivot entry door.
     function panes(start, end, z, axis = 'x') {
@@ -826,6 +827,10 @@ export class House {
     if(this.isPaper){
       const inside=S(story,.435,.474)*(1-S(story,.771,.782));
       const style=S(story,.475,.504);
+      this.paint.forEach((m,i)=>{
+        const at=[.669,.722,.607][i];
+        m.color.copy(this.plaster.color).lerp(new T.Color([0xecdcc7,0x47493e,0xe1cdb3][i]),inside*S(story,at,at+.021));
+      });
       this.livingWood.color.copy(this.timberJoinery.color);
       this.livingSeats.scale.y=1-.22*inside*S(style,.22,.72);
       this.livingSeats.position.y=.1*(1-this.livingSeats.scale.y);
