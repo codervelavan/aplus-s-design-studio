@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {mkdirSync} from 'node:fs';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
 const failures=[];
-const b=await chromium.launch({args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+const b=await chromium.launch({executablePath:process.env.CHROMIUM_BIN,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
 mkdirSync('.cache/gallery',{recursive:true});
 try{
 for(const [width,height] of [[1440,900],[390,844],[768,1024]]){

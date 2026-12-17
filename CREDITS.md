@@ -54,3 +54,13 @@ Courtyard opening and companion details — AI-generated concept study based on 
 The interactive installation is an original spatial interpretation of the supplied monochrome gallery photograph. The source photograph is not served by the website. The gallery uses authored Three.js geometry, a locally computed three-bounce light field and a Blender-generated uppercase lettering mesh. The display model reuses the procedural residence, including the reflecting pool.
 
 “Light Court” is the original, locally synthesised stereo score. The render script and composition are in `tools/studio-score.py`. It uses no sampled recordings.
+
+## Life at home
+
+Reading, Tea and Playtime are original architectural composites for this concept residence. The camera, light, synthetic effects and grading belong to the study. The live-action performers and hand-held props come from the following clips under the [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree).
+
+- Reading uses [Woman reading a book](https://mixkit.co/free-stock-video/woman-reading-a-book-786/).
+- Tea uses [Couple drinking coffee in their home](https://mixkit.co/free-stock-video/couple-drinking-coffee-in-their-home-2305/).
+- Playtime uses [Happy mother and daughter playing at home](https://mixkit.co/free-stock-video/happy-mother-and-daughter-playing-at-home-42180/).
+
+The render uses [Robust Video Matting](https://github.com/PeterL1n/RobustVideoMatting) as an offline tool. The model, standalone footage and user reference films are excluded from both the repository and the site.

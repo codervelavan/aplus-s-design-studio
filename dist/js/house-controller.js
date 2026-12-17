@@ -1,5 +1,5 @@
-import {living} from './living.js?v=pigment-5';
-import {orchestration} from './score.js?v=pigment-5';
+import {living} from './living.js?v=evening-1';
+import { orchestration, scoreAt } from './score.js?v=evening-1';
 import { readFinishes, saveFinishes } from './finishes.js';
 import { connectStudio } from './connect-studio.js';
 import { cameraAtScroll, scrollAtCamera } from './landing-travel.js';
@@ -7,10 +7,9 @@ import { stops, travelLength } from './landing-travel.js';
 import { createFinishReveal } from './finish-reveal.js';
 
 import { createFloatingMark } from './floating-mark.js';
-import { rooms } from './rooms.js';
+import { rooms, finishedPose } from './rooms.js?v=evening-1';
 
 import { openingPose } from './opening-pose.js';
-import { scoreAt } from './score.js?v=pigment-5';
 import { createGallery } from './gallery.js?v=pigment-5';
 import { House } from '../reveal/architecture.js?v=pigment-5';
 
@@ -268,10 +267,10 @@ export function initHouseStory() {
       toggle.setAttribute('aria-expanded','false');
       if (location.hash !== link.hash) {
         history.replaceState({...history.state,houseProgress:current}, '');
-        history.pushState({houseProgress:room.arrival}, '', link.hash);
+        history.pushState({houseProgress:finishedPose(room)}, '', link.hash);
         window.dispatchEvent(new Event('house-room-change'));
       }
-      goTo(room.arrival, event.detail === 0);
+      goTo(finishedPose(room), event.detail === 0);
     };
     const highlight=()=>{
       if (!house || !room.anchor) return;
@@ -489,7 +488,7 @@ export function initHouseStory() {
     }
   }
 
-  const activity=living(stage,()=>goTo(.5125,true));
+  const activity=living(stage,()=>goTo(finishedPose(rooms[0]),true));
   activity(false);
   let gallery, touring=false, distance=0, displayed=0;
   let lastFrame=0;

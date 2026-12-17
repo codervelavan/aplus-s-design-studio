@@ -1,4 +1,5 @@
 .cache/
+__pycache__/
 node_modules/
 scroll-craft-evidence/
 scrollworld-evidence/

@@ -1,5 +1,5 @@
-import { rooms } from './rooms.js';
-import './score.js?v=pigment-5';
+import { rooms, finishedPose } from './rooms.js?v=evening-1';
+import './score.js?v=evening-1';
 import { createScrollFilm, filmMarkup } from './scroll-film.js';
 import { initProjectWalk } from './project-walk.js';
 import {
@@ -11,7 +11,7 @@ import {
 } from './data.js';
 let houseLoad;
 function prepareHouse(){
-  return houseLoad ||= import('./house-controller.js?v=pigment-5').then(({initHouseStory})=>{
+  return houseLoad ||= import('./house-controller.js?v=evening-1').then(({initHouseStory})=>{
     houseController=initHouseStory();
 
     window.ScrollTrigger?.refresh();
@@ -744,7 +744,7 @@ function applyRoute(pendingSection = null) {
         controller.goTo(0,true);
         return;
       }
-      controller.goTo(history.state?.houseProgress ?? room?.arrival ?? 0,true);
+      controller.goTo(history.state?.houseProgress ?? (room ? finishedPose(room) : 0),true);
       window.ScrollTrigger?.refresh();
     }).catch(error=>{
       console.error(error);

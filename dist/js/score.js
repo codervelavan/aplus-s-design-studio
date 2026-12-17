@@ -25,7 +25,7 @@ function fade(level, seconds) {
 
 let room='entrance', lastBeat=-1;
 export function orchestration(id){room=id;}
-export function tone(freq,length,level,type='sine'){
+function tone(freq,length,level,type='sine'){
   if(!enabled||!master||context.state!=='running'||document.hidden)return;
   const now=context.currentTime,o=context.createOscillator(),g=context.createGain();
   o.type=type;o.frequency.value=freq;
@@ -133,4 +133,85 @@ export function scoreAt(position) {
     partial.start(start);
     partial.stop(start+3.9);
   });
+}
+
+// A local Foley bus for each take. Cut its tail on a pause, seek or departure.
+// Muted visits create no AudioContext and transfer no separate effects track.
+const events = {
+  reading: [[1.26,'paper'], [1.57,'leaf'], [4.57,'paper'], [4.92,'leaf']],
+  tea: [[.83,'saucer'], [2.25,'china'], [2.34,'saucer'], [4.36,'paper']],
+  playtime: [[1.15,'block'], [1.29,'click'], [2.65,'block'], [3.92,'click'],
+             [4.4,'block'], [5.75,'click'], [6.17,'block'], [6.24,'click']]
+};
+let air;
+export function sceneSounds(id) {
+  let bus, previous = -1;
+  function stop() {
+    previous = -1;
+    if (!bus) return;
+    const old = bus;
+    old.gain.setTargetAtTime(0, context.currentTime, .012);
+    setTimeout(() => old.disconnect(), 90);
+    bus = null;
+  }
+  function sound(kind) {
+    if (!bus) {
+      bus = context.createGain();
+      bus.connect(master);
+    }
+    const now = context.currentTime;
+    function partial(delay, hz, length, level, rustle = false) {
+      const start = now + delay;
+      const voice = rustle ? context.createBufferSource() : context.createOscillator();
+      const envelope = context.createGain();
+      if (rustle) {
+        if (!air) {
+          air = context.createBuffer(1, context.sampleRate, context.sampleRate);
+          const samples = air.getChannelData(0);
+          for (let i = 0; i < samples.length; i++) samples[i] = 2 * Math.random() - 1;
+        }
+        voice.buffer = air;
+        const band = context.createBiquadFilter();
+        band.type = 'bandpass';
+        band.frequency.setValueAtTime(hz, start);
+        band.frequency.exponentialRampToValueAtTime(hz * .55, start + length);
+        voice.connect(band).connect(envelope);
+      } else {
+        voice.frequency.value = hz;
+        voice.connect(envelope);
+      }
+      envelope.gain.setValueAtTime(0, start);
+      envelope.gain.linearRampToValueAtTime(level, start + (rustle ? length * .23 : .004));
+      envelope.gain.exponentialRampToValueAtTime(.00001, start + length);
+      envelope.connect(bus);
+      voice.start(start);
+      voice.stop(start + length);
+    }
+    if (kind === 'paper' || kind === 'leaf') {
+      partial(0, kind === 'paper' ? 1820 : 2810, .44, .061, true);
+      partial(.074, 4350, .27, .022, true);
+    } else if (kind === 'block' || kind === 'click') {
+      partial(0, 2150, .053, .086, true);
+      partial(.002, kind === 'block' ? 513 : 738, .097, .032);
+      partial(.003, 1268, .051, .014);
+    } else if (kind === 'evening') {
+      for (let i = 0; i < 3; i++) partial(i * .054, 3540 + 32 * i, .034, .002);
+    } else {
+      const f = kind === 'china' ? 1360 : 1022;
+      partial(0, 3230, .045, .044, true);
+      partial(.002, f, .46, .016);
+      partial(.003, f * 2.41, .22, .005);
+    }
+  }
+  function at(t) {
+    if (previous >= 0 && t >= previous && t - previous < .32 && enabled &&
+        master && context.state === 'running' && !document.hidden) {
+      for (const [when, kind] of events[id]) {
+        if (previous < when && t >= when) sound(kind);
+      }
+      if (t > 5.35 && Math.floor(t / .62) !== Math.floor(previous / .62)) sound('evening');
+    }
+    previous = t;
+  }
+  return {at, stop};
 }

@@ -1,3 +1,6 @@
+// Halfway through each scroll hold is the completed, registered interior.
+export const finishedPose = room => room.arrival + (room.id === 'overview' ? 0 : .00048);
+
 export const rooms = [
   {
     "id": "living",

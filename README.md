@@ -37,6 +37,24 @@ To rebuild the underlying geometry references in a separate checkout, serve `dis
 
 Run `tests/matched-reveals.mjs` against the same static server to verify forward and reverse wipes, camera layer registration, the orbit endpoint, and logo visibility across routes.
 
+## Living room films
+
+At `#/house/living`, choose **Experience the Space**, then Reading on the sofa, Tea on the coffee table or Playtime on the rug. The selected activity loads one 8-second, 24 fps silent H.264 file. A single audio switch controls the score and synchronised Foley. Reduced motion and Save-Data start with a WebP frame. A scroll releases the film and hands the room back to the walkthrough. Escape moves back one level.
+
+The site serves the completed films from `dist/assets/living/`. Rebuilding them is optional. The local offline pipeline uses Python 3.11, NumPy, OpenCV, ONNX Runtime, Blender 5.2 and FFmpeg with libx264 and WebP. Obtain the three licensed 720p inputs in [the register](CREDITS.md#life-at-home) and store them in `.cache/life/` as `786.mp4`, `2305.mp4` and `42180.mp4`. Place the [MobileNetV3 fp32 ONNX weights](https://github.com/PeterL1n/RobustVideoMatting/releases/tag/v1.0.0) there as `rvm.onnx`. The matte pass checks the source hashes before aligning frames.
+
+Run from the repository root.
+
+```sh
+python tools/living/key.py 786 2305 42180
+python tools/living/register.py 786 2305 42180
+blender -b -t 4 --python-exit-code 1 -P tools/living/lamp.py
+python tools/living/film.py --proof
+python tools/living/film.py
+```
+
+The proof pass writes four frames per shot to the local cache. Use `--profiles tall --activities tea` to rebuild only a selected composition. With `SITE_URL` pointing at the site root, run `node tests/living-scenes.mjs` using a Playwright browser that supports H.264. The test checks lazy delivery, six completed scenes, audio opt-in, network failure, keyboard focus, replay, resize and cancellation.
+
 ## Gallery introduction
 
 The first eligible homepage visit in a tab opens `#/gallery`. The installation stays empty until the visitor scrolls, swipes or activates the centre button. The first 2.5 viewport heights assemble and light the installation. The next six cross the opening, approach the miniature and reach the original walkthrough. All these steps reverse with scrolling. Skip intro returns to the courtyard. Replay introduction starts the gallery again. Direct `#/house`, room and editorial destinations bypass this entry. Reduced motion, Save-Data and unavailable WebGL use the courtyard.
