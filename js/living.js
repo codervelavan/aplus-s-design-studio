@@ -1,4 +1,4 @@
-import {tone} from './score.js?v=salon-4';
+import {tone} from './score.js?v=pigment-5';
 export function living(stage,arrive){
   const root=document.createElement('div');
   root.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:12';

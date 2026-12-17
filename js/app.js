@@ -1,5 +1,5 @@
 import { rooms } from './rooms.js';
-import './score.js?v=salon-4';
+import './score.js?v=pigment-5';
 import { createScrollFilm, filmMarkup } from './scroll-film.js';
 import { initProjectWalk } from './project-walk.js';
 import {
@@ -11,7 +11,7 @@ import {
 } from './data.js';
 let houseLoad;
 function prepareHouse(){
-  return houseLoad ||= import('./house-controller.js?v=salon-4').then(({initHouseStory})=>{
+  return houseLoad ||= import('./house-controller.js?v=pigment-5').then(({initHouseStory})=>{
     houseController=initHouseStory();
 
     window.ScrollTrigger?.refresh();
