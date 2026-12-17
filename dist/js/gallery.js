@@ -1,3 +1,4 @@
+import {murals} from './murals.js';
 import * as T from '../reveal/three.module.min.js';
 import { parts, portal, modelCentre, signCentre } from './gallery-design.js';
 import { galleryLight, volumeGeometry, backlight } from './gallery-light.js';
@@ -190,13 +191,14 @@ function salon(scene){
     const m=new T.Mesh(geometry,new T.MeshStandardMaterial({color,roughness:.85}));
     m.position.set(x,y,z);m.scale.set(w,h,d);parent.add(m);return m;
   }
+  const paint=murals(scene);
   const strips=[];
   for(const x of [.9,2.86]){
     for(const y of [.055,2.76]) strips.push(piece(x,y,-2.35,.034,.032,3.05,0xffdfaa,box,scene));
     for(let i=0;i<22;i++) piece(x,.49,-3.78+i*.135,.04,.8,.022,0xcab79e,box,scene);
   }
-  piece(1.88,1.98,-11.41,8,4,.12,0xcbbba1);
-  piece(1.4,1.35,-11.32,3.7,3.7,.045,0x717959,ball);
+  piece(1.88,1.98,-11.41,8,4,.12,0xcbbba1,box,scene);
+
   for(let i=0;i<36;i++)piece(3.1+i*.083,2,-11.24,.063,4,.12,i%3?0x71432a:0x855435);
   piece(1.88,3.91,-9,8,.12,5,0xffe6bc,box,scene);
   piece(1.88,.013,-8.4,5,.022,4.1,0xac987b,box,scene);
@@ -235,6 +237,7 @@ function salon(scene){
   const sun=new T.PointLight(0xffdfab,0,8);
   sun.position.set(-.1,2.75,-9);scene.add(sun);
   return u=>{
+    paint(u);
     const q=S(u,.36,.55);
     set.scale.y=Math.max(.001,q);set.visible=q>0;
     sun.intensity=21*q;

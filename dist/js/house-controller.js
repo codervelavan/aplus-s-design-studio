@@ -1,5 +1,5 @@
-import {living} from './living.js?v=salon-4';
-import {orchestration} from './score.js?v=salon-4';
+import {living} from './living.js?v=pigment-5';
+import {orchestration} from './score.js?v=pigment-5';
 import { readFinishes, saveFinishes } from './finishes.js';
 import { connectStudio } from './connect-studio.js';
 import { cameraAtScroll, scrollAtCamera } from './landing-travel.js';
@@ -10,9 +10,9 @@ import { createFloatingMark } from './floating-mark.js';
 import { rooms } from './rooms.js';
 
 import { openingPose } from './opening-pose.js';
-import { scoreAt } from './score.js?v=salon-4';
-import { createGallery } from './gallery.js?v=salon-4';
-import { House } from '../reveal/architecture.js?v=salon-4';
+import { scoreAt } from './score.js?v=pigment-5';
+import { createGallery } from './gallery.js?v=pigment-5';
+import { House } from '../reveal/architecture.js?v=pigment-5';
 
 const CHAPTERS = [
   {
