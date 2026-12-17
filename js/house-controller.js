@@ -544,7 +544,7 @@ export function initHouseStory() {
       stage.dataset.progress=current.toFixed(3);
       stage.removeAttribute('data-finish');
       galleryNext.hidden=u>.95;
-      const prompt = assembly<.92 ? 'Scroll to build' : u<.29 ? 'Scroll to enter' : u<.43 ? 'Read the plan' : u<.81 ? 'Build the house' : 'Step inside';
+      const prompt = assembly<.92 ? 'Scroll to build' : u<.4 ? 'Scroll to enter' : u<.55 ? 'Read the plan' : u<.81 ? 'Build the house' : 'Step inside';
       if (galleryNext.firstElementChild.textContent!==prompt) galleryNext.firstElementChild.textContent=prompt;
       gallery.draw(t,u);
       forceDraw=true;
@@ -686,7 +686,7 @@ export function initHouseStory() {
 
   galleryNext.onclick=()=>{
     const u=(displayed-assemblyLength)/crossingLength;
-    const to=displayed<assemblyLength*.92?0:u<.43?.45:u<.60?.61:u<.81?.825:1;
+    const to=displayed<assemblyLength*.92?0:u<.54?.55:u<.66?.68:u<.81?.825:1;
     goTo(to===1?.3905:.36*(assemblyLength+crossingLength*to)/galleryLength);
   };
   document.getElementById('house-prev-station')?.addEventListener('click', () => {
