@@ -1,3 +1,4 @@
+import {living} from './living.js';
 import {orchestration} from './score.js';
 import { readFinishes, saveFinishes } from './finishes.js';
 import { connectStudio } from './connect-studio.js';
@@ -488,6 +489,8 @@ export function initHouseStory() {
     }
   }
 
+  const activity=living(stage,()=>goTo(.5125,true));
+  activity(false);
   let gallery, touring=false, distance=0, displayed=0;
   let lastFrame=0;
   // A single reversible scroll path. The opening is a construction track,
@@ -547,7 +550,7 @@ export function initHouseStory() {
       galleryNext.hidden=u>.95;
       const prompt = assembly<.92 ? 'Scroll to build' : u<.4 ? 'Scroll to enter' : u<.55 ? 'Read the plan' : u<.81 ? 'Build the house' : 'Step inside';
       if (galleryNext.firstElementChild.textContent!==prompt) galleryNext.firstElementChild.textContent=prompt;
-      gallery.draw(t,u);
+      activity(false);gallery.draw(t,u);
       forceDraw=true;
       return;
     }
@@ -567,6 +570,7 @@ export function initHouseStory() {
     const roomStop=staticMode && rooms[ch.roomIndex];
     const stop=roomStop ? stops.find(s=>s.id===roomStop.id) : stops.find(s=>current>=s.pose && (s.id==='exterior' || current<s.pose+.001));
     compareState(stop,staticMode);
+    activity(stop?.id==='living' && (compare.hidden || !before));
     const amount=stop?clamp((current-stop.pose)/.001):0;
     if(!house && stop){
       const box=canvas.parentElement;
