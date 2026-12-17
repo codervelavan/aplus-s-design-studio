@@ -213,6 +213,25 @@ function salon(scene){
       piece(x+.22*Math.sin(a),1+i*.029,-9.75+.21*Math.cos(a),.24,1+i*.045,.11,i%2?0x526039:0x33452c,ball).rotation.z=-.51*Math.sin(a);
     }
   }
+  // Batch repeated wood and leaf geometry without changing local transforms.
+  for(const parent of [scene,set]){
+    const groups=new Map();
+    for(const mesh of parent.children){
+      if(!mesh.isMesh||strips.includes(mesh)||![box,ball].includes(mesh.geometry))continue;
+      const id=mesh.geometry.id+'-'+mesh.material.color.getHex();
+      if(!groups.has(id))groups.set(id,[]);
+      groups.get(id).push(mesh);
+    }
+    for(const list of groups.values()){
+      if(list.length<3)continue;
+      const batch=new T.InstancedMesh(list[0].geometry,list[0].material,list.length);
+      list.forEach((mesh,i)=>{
+        mesh.updateMatrix();batch.setMatrixAt(i,mesh.matrix);parent.remove(mesh);
+        if(i)mesh.material.dispose();
+      });
+      parent.add(batch);
+    }
+  }
   const sun=new T.PointLight(0xffdfab,0,8);
   sun.position.set(-.1,2.75,-9);scene.add(sun);
   return u=>{

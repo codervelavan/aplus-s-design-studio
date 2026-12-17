@@ -1,5 +1,5 @@
-import {living} from './living.js';
-import {orchestration} from './score.js';
+import {living} from './living.js?v=salon-4';
+import {orchestration} from './score.js?v=salon-4';
 import { readFinishes, saveFinishes } from './finishes.js';
 import { connectStudio } from './connect-studio.js';
 import { cameraAtScroll, scrollAtCamera } from './landing-travel.js';
@@ -10,9 +10,9 @@ import { createFloatingMark } from './floating-mark.js';
 import { rooms } from './rooms.js';
 
 import { openingPose } from './opening-pose.js';
-import { scoreAt } from './score.js';
-import { createGallery } from './gallery.js?v=scroll-2';
-import { House } from '../reveal/architecture.js';
+import { scoreAt } from './score.js?v=salon-4';
+import { createGallery } from './gallery.js?v=salon-4';
+import { House } from '../reveal/architecture.js?v=salon-4';
 
 const CHAPTERS = [
   {
@@ -570,7 +570,7 @@ export function initHouseStory() {
     const roomStop=staticMode && rooms[ch.roomIndex];
     const stop=roomStop ? stops.find(s=>s.id===roomStop.id) : stops.find(s=>current>=s.pose && (s.id==='exterior' || current<s.pose+.001));
     compareState(stop,staticMode);
-    activity(stop?.id==='living' && (compare.hidden || !before));
+    activity((stop?.id==='living'||Math.abs(current-.512)<.008) && (compare.hidden || !before));
     const amount=stop?clamp((current-stop.pose)/.001):0;
     if(!house && stop){
       const box=canvas.parentElement;

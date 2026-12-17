@@ -1,4 +1,4 @@
-import {tone} from './score.js';
+import {tone} from './score.js?v=salon-4';
 export function living(stage,arrive){
   const root=document.createElement('div');
   root.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:12';
@@ -33,8 +33,8 @@ export function living(stage,arrive){
     canvas.width=tall()?1225:1600;canvas.height=tall()?1284:600;
     canvas.setAttribute('role','img');canvas.setAttribute('aria-label',name+' in the living room');
     root.append(canvas);
-    button('Return',66,20,menu);
-    const toggle=button('Pause',34,20,()=>{
+    button('Return',69,20,menu);
+    const toggle=button('Pause',31,20,()=>{
       if(frame){cancelAnimationFrame(frame);frame=0;toggle.textContent='Resume'}
       else if(elapsed>=8)play(name);
       else{last=0;frame=requestAnimationFrame(draw);toggle.textContent='Pause'}
@@ -94,6 +94,7 @@ export function living(stage,arrive){
     frame=requestAnimationFrame(draw);
   }
   reset();
+  addEventListener('scroll',()=>{if(scene&&scene!=='menu')reset()},{passive:true});
   for(const event of ['resize','hashchange','pagehide','house-room-change'])addEventListener(event,reset);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
   addEventListener('keydown',e=>{if(scene&&e.key==='Escape')reset()});
